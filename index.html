@@ -4,111 +4,431 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#080d19">
-<title>ABOUDI GAMES</title>
+<meta name="theme-color" content="#090b16">
+<title>ABOUDI GAMES | متجر الألعاب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
+:root {
+  --bg:#090b16;
+  --panel:#121629;
+  --card:#171c32;
+  --line:#292f49;
+  --text:#f5f6ff;
+  --muted:#929bb7;
+  --blue:#655cff;
+  --cyan:#24c9e8;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif}
-header{padding:35px 15px;text-align:center;background:linear-gradient(135deg,#172554,#0f172a)}
-.logo{font-size:30px;font-weight:bold;color:#60a5fa}
-header p{color:#cbd5e1}
-main{max-width:1100px;margin:auto;padding:20px}
-.stats{display:flex;gap:12px;justify-content:center;margin:20px}
-.stat{background:#172033;padding:14px 25px;border-radius:13px;text-align:center}
-.stat strong{display:block;color:#60a5fa;font-size:24px}
-input{width:100%;padding:16px;border:1px solid #334155;border-radius:12px;background:#111827;color:white;font-size:16px}
-h2{margin-top:30px}
-.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:15px}
-.game{background:#151e30;border:1px solid #29364d;border-radius:17px;padding:15px;text-align:center}
-.game img{width:100px;height:100px;object-fit:contain;border-radius:20px;background:#202c42}
-.game h3{font-size:16px;overflow-wrap:anywhere}
-.game p{color:#94a3b8;font-size:13px}
-.download{display:block;background:#2563eb;color:white;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:12px}
-.empty{text-align:center;padding:40px;color:#94a3b8}
-footer{text-align:center;padding:30px;color:#64748b}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Cairo,sans-serif;
+}
+a{text-decoration:none;color:inherit}
+.container{width:min(1150px,92%);margin:auto}
+
+/* HEADER */
+header{
+  position:sticky;top:0;z-index:20;
+  background:#090b16ed;
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.nav{
+  height:75px;display:flex;
+  align-items:center;justify-content:space-between;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{
+  width:45px;height:45px;border-radius:15px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  font-size:24px;
+}
+.logo h1{font-size:19px;margin:0;font-weight:900}
+.logo small{display:block;color:var(--muted);font-size:11px}
+.nav-tag{
+  color:#a9a2ff;background:#655cff20;
+  border:1px solid #655cff55;
+  border-radius:30px;padding:7px 13px;font-size:12px;
+}
+
+/* HERO */
+.hero{
+  margin:30px auto 25px;
+  padding:35px;
+  border:1px solid #34305e;
+  border-radius:25px;
+  background:
+    radial-gradient(circle at 15% 20%,#655cff55,transparent 38%),
+    linear-gradient(120deg,#191b3b,#101729);
+  position:relative;overflow:hidden;
+}
+.hero-label{color:#a9a2ff;font-size:13px;font-weight:800}
+.hero h2{font-size:clamp(25px,5vw,42px);line-height:1.4;margin:12px 0}
+.hero p{color:#aeb6d0;font-size:14px;max-width:520px}
+.hero-button{
+  display:inline-block;margin-top:15px;
+  padding:11px 23px;border-radius:12px;
+  background:linear-gradient(110deg,var(--blue),#3989ee);
+  font-weight:800;font-size:14px;
+}
+
+/* STATS */
+.stats{
+  display:grid;grid-template-columns:repeat(2,1fr);
+  gap:13px;margin:22px 0;
+}
+.stat{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:17px;text-align:center;
+}
+.stat strong{display:block;font-size:25px;color:#8d86ff}
+.stat span{font-size:12px;color:var(--muted)}
+
+/* SEARCH */
+.section-head{
+  display:flex;align-items:center;
+  justify-content:space-between;gap:10px;
+  margin:30px 0 15px;
+}
+.section-head h2{font-size:19px;margin:0}
+.section-head span{font-size:12px;color:var(--muted)}
+.search{
+  width:100%;padding:15px 18px;
+  background:var(--panel);color:white;
+  border:1px solid var(--line);
+  border-radius:14px;font:inherit;outline:none;
+}
+.search:focus{border-color:var(--blue)}
+.filters{
+  display:flex;gap:9px;overflow-x:auto;
+  padding:15px 0;
+}
+.filter{
+  white-space:nowrap;border:1px solid var(--line);
+  background:var(--panel);color:var(--muted);
+  padding:8px 16px;border-radius:30px;
+  font:inherit;font-size:12px;cursor:pointer;
+}
+.filter.active{background:var(--blue);color:white;border-color:var(--blue)}
+
+/* GAME CARDS */
+.games{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(235px,1fr));
+  gap:16px;margin:20px 0 55px;
+}
+.game{
+  background:linear-gradient(145deg,#191f37,#111629);
+  border:1px solid var(--line);
+  border-radius:19px;padding:17px;
+  transition:.25s;
+}
+.game:hover{
+  transform:translateY(-5px);
+  border-color:#716aff;
+  box-shadow:0 12px 35px #0007;
+}
+.game-top{display:flex;align-items:center;gap:14px}
+.game-icon{
+  width:76px;height:76px;flex-shrink:0;
+  border-radius:19px;overflow:hidden;
+  background:#252b45;
+  border:1px solid #ffffff18;
+}
+.game-icon img{width:100%;height:100%;object-fit:cover}
+.game-name{font-size:15px;font-weight:900;margin:0 0 5px}
+.game-version{font-size:11px;color:var(--muted)}
+.game-type{
+  display:inline-block;margin-top:6px;
+  padding:3px 9px;border-radius:20px;
+  color:#61e6bd;background:#1bba871b;
+  font-size:10px;
+}
+.game-bottom{
+  border-top:1px solid var(--line);
+  margin-top:16px;padding-top:13px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;
+}
+.game-package{
+  color:var(--muted);font-size:10px;
+  overflow:hidden;text-overflow:ellipsis;
+  direction:ltr;white-space:nowrap;
+}
+.download{
+  display:inline-block;background:linear-gradient(110deg,#655cff,#3989ee);
+  padding:9px 15px;border-radius:10px;
+  font-size:12px;font-weight:800;white-space:nowrap;
+}
+.download:hover{filter:brightness(1.15)}
+.empty{
+  grid-column:1/-1;text-align:center;
+  padding:45px 15px;background:var(--panel);
+  border:1px dashed var(--line);
+  border-radius:18px;color:var(--muted);
+}
+footer{
+  border-top:1px solid var(--line);
+  padding:28px 10px;text-align:center;
+  color:var(--muted);font-size:12px;
+}
+footer strong{color:#aaa3ff}
+
+@media(max-width:600px){
+  .hero{padding:24px 20px}
+  .hero h2{font-size:26px}
+  .games{grid-template-columns:1fr}
+  .game{padding:15px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<div class="logo">🎮 ABOUDI GAMES</div>
-<p>اكتشف أفضل ألعاب Android في مكان واحد</p>
+  <div class="container nav">
+    <div class="logo">
+      <div class="logo-icon">🎮</div>
+      <div>
+        <h1>ABOUDI GAMES</h1>
+        <small>عالم الألعاب بين يديك</small>
+      </div>
+    </div>
+    <div class="nav-tag">متجر الألعاب</div>
+  </div>
 </header>
-<main>
-<div class="stats">
-<div class="stat"><strong id="count">0</strong>الألعاب</div>
-</div>
-<input id="search" placeholder="ابحث عن لعبة..." oninput="render()">
-<h2>🔥 مكتبة الألعاب</h2>
-<div class="games" id="games">
-<div class="empty">جارٍ تحميل الألعاب...</div>
-</div>
+
+<main class="container">
+
+  <section class="hero">
+    <div class="hero-label">WELCOME TO ABOUDI GAMES</div>
+    <h2>اكتشف عالم الألعاب<br>في مكان واحد</h2>
+    <p>مكتبتك الخاصة لألعاب Android. اكتشف الألعاب واستمتع بتحميلها بسهولة.</p>
+    <a href="#library" class="hero-button">اكتشف الألعاب ↓</a>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <strong id="count">0</strong>
+      <span>إجمالي الألعاب</span>
+    </div>
+    <div class="stat">
+      <strong>ANDROID</strong>
+      <span>منصة الألعاب</span>
+    </div>
+  </section>
+
+  <section id="library">
+    <div class="section-head">
+      <h2>🎯 مكتبة الألعاب</h2>
+      <span id="result-count">جارٍ التحميل...</span>
+    </div>
+
+    <input id="search" class="search"
+      type="search" placeholder="ابحث عن اسم اللعبة...">
+
+    <div class="filters">
+      <button class="filter active" data-filter="all">جميع الألعاب</button>
+      <button class="filter" data-filter="apk">Android</button>
+    </div>
+
+    <div class="games" id="games">
+      <div class="empty">جارٍ تحميل الألعاب...</div>
+    </div>
+  </section>
+
 </main>
-<footer>ABOUDI GAMES © 2027</footer>
+
+<footer>
+  <strong>ABOUDI GAMES</strong>
+  <p>© 2027 جميع الحقوق محفوظة</p>
+</footer>
+
 <script>
-let allGames=[];
+let allGames = [];
+let activeFilter = "all";
 
-async function loadGames(){
-const box=document.getElementById("games");
-try{
-const response=await fetch("./games.json?v="+Date.now());
-if(!response.ok) throw new Error("games.json not found");
-const data=await response.json();
-if(!Array.isArray(data)) throw new Error("Invalid catalog");
-allGames=data;
-render();
-}catch(e){
-box.innerHTML='<div class="empty">تعذر تحميل الألعاب. حاول تحديث الصفحة لاحقاً.</div>';
-}
+const gamesBox = document.getElementById("games");
+const searchBox = document.getElementById("search");
+
+function assetUrl(path) {
+  return new URL(path, document.baseURI).href;
 }
 
-function render(){
-const q=document.getElementById("search").value.trim().toLowerCase();
-const list=allGames.filter(g=>
-String(g.name||"").toLowerCase().includes(q)
-);
-document.getElementById("count").textContent=list.length;
-const box=document.getElementById("games");
-box.innerHTML="";
+function iconCandidates(game) {
+  const paths = [];
 
-if(!list.length){
-box.innerHTML='<div class="empty">لا توجد ألعاب حالياً.</div>';
-return;
+  if (game.icon) paths.push(game.icon);
+
+  if (game.apk) {
+    const filename = game.apk.split("/").pop();
+    paths.push(
+      "icons/" + filename + ".png",
+      "icons/" + filename + ".webp",
+      "icons/" + filename + ".jpg"
+    );
+  }
+
+  return [...new Set(paths)];
 }
 
-list.forEach(g=>{
-const card=document.createElement("div");
-card.className="game";
+function makeIcon(game) {
+  const box = document.createElement("div");
+  box.className = "game-icon";
 
-const img=document.createElement("img");
-img.alt="أيقونة "+(g.name||"اللعبة");
-img.src=g.icon||"";
-img.onerror=()=>{
-img.onerror=null;
-img.src="data:image/svg+xml,"+encodeURIComponent(
-'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="18" fill="#26344c"/><text x="50" y="65" font-size="48" text-anchor="middle">🎮</text></svg>'
-);
-};
+  const img = document.createElement("img");
+  img.alt = "أيقونة " + (game.name || "اللعبة");
 
-const title=document.createElement("h3");
-title.textContent=g.name||"لعبة Android";
+  const candidates = iconCandidates(game);
+  let index = 0;
 
-const version=document.createElement("p");
-version.textContent=g.version?"الإصدار "+g.version:"Android";
+  function tryNext() {
+    if (index < candidates.length) {
+      img.src = assetUrl(candidates[index++]);
+    } else {
+      img.remove();
+      box.textContent = "🎮";
+      box.style.display = "grid";
+      box.style.placeItems = "center";
+      box.style.fontSize = "35px";
+    }
+  }
 
-const link=document.createElement("a");
-link.className="download";
-link.textContent="⬇ تحميل اللعبة";
-link.href=g.apk||"#";
-if(!g.apk){
-link.textContent="التحميل غير متوفر";
-link.removeAttribute("href");
+  img.onerror = tryNext;
+  box.appendChild(img);
+  tryNext();
+
+  return box;
 }
 
-card.append(img,title,version,link);
-box.appendChild(card);
+function createCard(game) {
+  const card = document.createElement("article");
+  card.className = "game";
+
+  const top = document.createElement("div");
+  top.className = "game-top";
+
+  const info = document.createElement("div");
+
+  const name = document.createElement("h3");
+  name.className = "game-name";
+  name.textContent = game.name || "لعبة Android";
+
+  const version = document.createElement("div");
+  version.className = "game-version";
+  version.textContent = game.version
+    ? "الإصدار " + game.version
+    : "Android";
+
+  const type = document.createElement("span");
+  type.className = "game-type";
+  type.textContent = "ANDROID";
+
+  info.append(name, version, type);
+  top.append(makeIcon(game), info);
+
+  const bottom = document.createElement("div");
+  bottom.className = "game-bottom";
+
+  const packageName = document.createElement("span");
+  packageName.className = "game-package";
+  packageName.textContent = game.package || "Android Game";
+
+  const link = document.createElement("a");
+  link.className = "download";
+  link.textContent = "⬇ تحميل";
+
+  if (game.apk) {
+    link.href = assetUrl(game.apk);
+    link.setAttribute("download", "");
+  } else {
+    link.textContent = "غير متاح";
+  }
+
+  bottom.append(packageName, link);
+  card.append(top, bottom);
+
+  return card;
+}
+
+function render() {
+  const query = searchBox.value.trim().toLowerCase();
+
+  const filtered = allGames.filter(game => {
+    const matchesName = String(game.name || "")
+      .toLowerCase().includes(query);
+
+    const matchesType =
+      activeFilter === "all" || !!game.apk;
+
+    return matchesName && matchesType;
+  });
+
+  document.getElementById("count").textContent =
+    allGames.length;
+
+  document.getElementById("result-count").textContent =
+    filtered.length + " لعبة";
+
+  gamesBox.replaceChildren();
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "لم يتم العثور على ألعاب.";
+    gamesBox.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(game => {
+    gamesBox.appendChild(createCard(game));
+  });
+}
+
+async function loadGames() {
+  try {
+    const response = await fetch(
+      "./games.json?v=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) throw new Error("Catalog error");
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error("Invalid catalog");
+    }
+
+    allGames = data;
+    render();
+
+  } catch (error) {
+    gamesBox.textContent =
+      "تعذر تحميل قائمة الألعاب. حاول تحديث الصفحة.";
+    gamesBox.className = "empty";
+  }
+}
+
+searchBox.addEventListener("input", render);
+
+document.querySelectorAll(".filter").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter")
+      .forEach(item => item.classList.remove("active"));
+
+    button.classList.add("active");
+    activeFilter = button.dataset.filter;
+    render();
+  });
 });
-}
+
 loadGames();
 </script>
+
 </body>
 </html>
