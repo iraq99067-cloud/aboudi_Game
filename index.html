@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>متجر ألعابي | MyGameStore</title>
+    <meta name="theme-color" content="#4F46E5">
+    <meta name="description" content="متجر ألعاب مستقل لتحميل وتثبيت الألعاب مباشرة على الهواتف (APK / Web PWA) مع تقييمات ومراجعات الزوار.">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo, Tajawal & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'Tajawal', 'sans-serif'],
+                        latin: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            primary: '#4F46E5',
+                            violet: '#7C3AED',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                            bg: '#F6F8FC',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.06)',
+                        'card-hover': '0 20px 40px -12px rgba(79, 70, 229, 0.22)',
+                        'hero': '0 20px 45px -15px rgba(79, 70, 229, 0.35)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F6F8FC;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.06) 0px, transparent 40%),
+                radial-gradient(at 100% 0%, rgba(124, 58, 237, 0.06) 0px, transparent 40%),
+                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.05) 0px, transparent 45%);
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        html[dir="ltr"] body {
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .modal-backdrop {
+            background: rgba(15, 23, 42, 0.58);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* Smooth grid card entrance animation */
+        @keyframes cardFadeUp {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-card {
+            animation: cardFadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* Subtle shine on featured banner */
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .hero-shine::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.12) 50%, transparent 60%);
+            transform: translateX(-100%);
+            animation: shimmer 6s infinite;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[150] flex flex-col gap-2 pointer-events-none w-11/12 max-w-sm"></div>
+
+    <!-- Top Sticky Navigation Bar -->
+    <header class="glass-nav sticky top-0 z-40 border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-[72px] gap-2 sm:gap-3">
+                <!-- Brand Logo -->
+                <button onclick="resetFilters()" class="flex items-center gap-2.5 shrink-0 text-start group">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-gamepad text-lg"></i>
+                    </div>
+                    <div class="leading-tight">
+                        <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-900" data-i18n="brandTitle">متجر ألعابي</h1>
+                        <span class="text-[10px] sm:text-[11px] font-bold text-indigo-600 block -mt-0.5">MyGameStore</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Search Input -->
+                <div class="hidden md:flex flex-1 max-w-md mx-3">
+                    <div class="relative w-full">
+                        <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 start-4 text-slate-400 text-sm"></i>
+                        <input
+                            type="text"
+                            id="search-desktop"
+                            oninput="handleSearch(this.value)"
+                            data-i18n-placeholder="searchPlaceholder"
+                            placeholder="ابحث باسم اللعبة أو الوصف..."
+                            class="w-full bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 rounded-2xl py-2.5 ps-10 pe-4 text-sm outline-none transition-all"
+                        >
+                    </div>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <!-- Cloud / Local Status Badge -->
+                    <div id="cloud-badge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-xs font-bold">
+                        <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span id="cloud-text" data-i18n="statusLocal">وضع محلي</span>
+                    </div>
+
+                    <!-- Install Store (PWA) Button -->
+                    <button
+                        onclick="triggerInstallStore()"
+                        class="px-2.5 sm:px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all active:scale-95"
+                        title="تثبيت المتجر كتطبيق"
+                    >
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span class="hidden lg:inline" data-i18n="installStoreBtn">تثبيت المتجر</span>
+                    </button>
+
+                    <!-- Deploy & APK Guide Button -->
+                    <button
+                        onclick="openDeployModal()"
+                        class="px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+                        title="دليل النشر ورفع APK"
+                    >
+                        <i class="fa-solid fa-cloud-arrow-up text-indigo-500"></i>
+                        <span class="hidden xl:inline" data-i18n="deployGuideBtn">دليل النشر وAPK</span>
+                    </button>
+
+                    <!-- Language Toggle -->
+                    <button
+                        onclick="toggleLanguage()"
+                        class="px-2.5 sm:px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all active:scale-95"
+                    >
+                        <i class="fa-solid fa-globe text-indigo-500"></i>
+                        <span id="lang-label">EN</span>
+                    </button>
+
+                    <!-- Developer Dashboard Button -->
+                    <button
+                        onclick="openDashboardModal()"
+                        class="px-3 sm:px-4 py-2 rounded-xl bg-gradient-to-l from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md shadow-indigo-200 transition-all active:scale-95"
+                    >
+                        <i class="fa-solid fa-sliders"></i>
+                        <span class="hidden sm:inline" data-i18n="devBtn">لوحة المطور</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="md:hidden pb-3">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 start-3.5 text-slate-400 text-sm"></i>
+                    <input
+                        type="text"
+                        id="search-mobile"
+                        oninput="handleSearch(this.value)"
+                        data-i18n-placeholder="searchPlaceholder"
+                        placeholder="ابحث باسم اللعبة أو الوصف..."
+                        class="w-full bg-slate-100/90 focus:bg-white border border-slate-200 focus:border-indigo-500 rounded-2xl py-2.5 ps-10 pe-4 text-sm outline-none transition-all"
+                    >
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Storefront Content -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+        <!-- Featured Flagship Hero Banner (INFINITY MIND v3.0) -->
+        <section id="hero-section" class="relative hero-shine overflow-hidden rounded-3xl bg-gradient-to-l from-indigo-600 via-violet-600 to-purple-700 text-white p-5 sm:p-8 shadow-hero">
+            <div class="absolute -top-24 -end-24 w-72 h-72 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -start-16 w-72 h-72 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="flex items-start sm:items-center gap-4 sm:gap-5">
+                    <div id="hero-emoji" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-5xl sm:text-6xl shrink-0 shadow-xl">
+                        🧠
+                    </div>
+                    <div class="space-y-1.5 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-300 text-amber-950 text-[11px] font-black">
+                                <i class="fa-solid fa-crown text-[10px]"></i>
+                                <span data-i18n="heroBadge">اللعبة المميزة</span>
+                            </span>
+                            <span id="hero-version" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-bold">v3.0</span>
+                            <span id="hero-size" class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-bold">18 MB</span>
+                        </div>
+                        <h2 id="hero-title" class="text-xl sm:text-3xl font-black tracking-tight leading-snug">INFINITY MIND – عقل اللانهاية</h2>
+                        <p id="hero-desc" class="text-indigo-100 text-xs sm:text-sm max-w-xl leading-relaxed">
+                            ألغاز ذكية بعالم معكوس وقوانين مخفية ومولد مراحل لا نهائي (BFS). العب فوراً أو حمّل ملف APK للأندرويد.
+                        </p>
+                        <div class="flex items-center gap-4 pt-1 text-xs font-bold text-white/90">
+                            <span class="inline-flex items-center gap-1"><i class="fa-solid fa-star text-amber-300"></i> <span id="hero-rating">4.9</span></span>
+                            <span class="inline-flex items-center gap-1"><i class="fa-solid fa-download text-emerald-300"></i> <span id="hero-downloads">1.2K</span></span>
+                            <span class="inline-flex items-center gap-1"><i class="fa-brands fa-android text-emerald-300"></i> APK & Web</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Actions -->
+                <div class="flex flex-wrap sm:flex-nowrap md:flex-col lg:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                    <button id="hero-apk-btn" onclick="heroDownloadApk()" class="flex-1 sm:flex-none px-5 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white text-sm font-black flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/25 transition-all active:scale-95">
+                        <i class="fa-brands fa-android text-base"></i>
+                        <span data-i18n="downloadApkBtn">تحميل APK</span>
+                    </button>
+                    <button id="hero-play-btn" onclick="heroOpenPlay()" class="flex-1 sm:flex-none px-5 py-3 rounded-2xl bg-white hover:bg-indigo-50 text-indigo-700 text-sm font-black flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95">
+                        <i class="fa-solid fa-play"></i>
+                        <span data-i18n="playWebBtn">تثبيت / لعب</span>
+                    </button>
+                    <button onclick="openDetailModal(featuredGameId)" class="px-4 py-3 rounded-2xl bg-white/15 hover:bg-white/25 backdrop-blur border border-white/25 text-white text-sm font-bold flex items-center justify-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <span class="sm:hidden lg:inline" data-i18n="detailsShort">التفاصيل</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Category Chips + Sort + Grid View Toggle -->
+        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+            <!-- Scrollable Category Chips -->
+            <div id="category-pills" class="flex items-center gap-2 overflow-x-auto hide-scrollbar pb-1 -mx-1 px-1">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Sort & Grid Density Controls -->
+            <div class="flex items-center justify-between lg:justify-end gap-2.5 shrink-0">
+                <span id="results-count" class="text-xs font-bold text-slate-500"></span>
+
+                <!-- View Density Toggle (Grid 4 vs Compact 2) -->
+                <div class="flex items-center bg-white border border-slate-200 rounded-xl p-1 shadow-sm">
+                    <button id="view-normal-btn" onclick="setGridDensity('normal')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors" title="عرض شبكي قياسي">
+                        <i class="fa-solid fa-grip"></i>
+                    </button>
+                    <button id="view-compact-btn" onclick="setGridDensity('compact')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors" title="عرض مدمج (عمودين)">
+                        <i class="fa-solid fa-table-columns"></i>
+                    </button>
+                </div>
+
+                <!-- Sort Dropdown -->
+                <div class="relative">
+                    <i class="fa-solid fa-arrow-down-wide-short absolute top-1/2 -translate-y-1/2 start-3 text-slate-400 text-xs pointer-events-none"></i>
+                    <select
+                        id="sort-select"
+                        onchange="handleSort(this.value)"
+                        class="appearance-none bg-white border border-slate-200 hover:border-indigo-300 focus:border-indigo-500 rounded-xl ps-8 pe-7 py-2 text-xs sm:text-sm font-bold text-slate-700 outline-none shadow-sm cursor-pointer"
+                    >
+                        <option value="newest" data-i18n="sortNewest">الأحدث</option>
+                        <option value="topRated" data-i18n="sortTopRated">الأعلى تقييماً</option>
+                        <option value="mostDownloaded" data-i18n="sortMostDownloaded">الأكثر تحميلاً</option>
+                        <option value="smallestSize" data-i18n="sortSmallest">الأصغر حجماً</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute top-1/2 -translate-y-1/2 end-2.5 text-slate-400 text-[10px] pointer-events-none"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Smooth Responsive Games Grid -->
+        <section>
+            <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 transition-all duration-300">
+                <!-- Game Cards Rendered by JS -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden bg-white border border-dashed border-slate-300 rounded-3xl p-12 text-center mt-4">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+                    <i class="fa-solid fa-gamepad"></i>
+                </div>
+                <h3 class="text-lg font-black text-slate-800" data-i18n="emptyTitle">لا توجد ألعاب مطابقة لبحثك</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-4" data-i18n="emptySub">جرب البحث بكلمة أخرى أو اختر تصنيفاً مختلفاً.</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-600 font-bold text-sm hover:bg-indigo-100 transition-colors" data-i18n="resetFilters">إعادة تعيين الفلاتر</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-14 border-t border-slate-200/80 bg-white/75">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+            <div class="flex items-center gap-2 font-black text-slate-700">
+                <i class="fa-solid fa-gamepad text-indigo-600"></i>
+                <span data-i18n="footerBrand">متجر ألعابي | MyGameStore</span>
+            </div>
+            <p class="text-center sm:text-end" data-i18n="footerNote">متجر ألعاب مستقل جاهز للنشر على الإنترنت • يدعم تحميل APK وتثبيت PWA ومراجعات الزوار.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: Game Details & Direct Install ==================== -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto border border-slate-200">
+            <!-- Header Banner -->
+            <div id="detail-banner" class="relative p-5 sm:p-8 text-white bg-gradient-to-br from-indigo-600 to-violet-600">
+                <button onclick="closeDetailModal()" class="absolute top-4 end-4 w-9 h-9 rounded-xl bg-black/25 hover:bg-black/40 backdrop-blur text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+                    <div id="detail-icon" class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-white/20 backdrop-blur border border-white/30 flex items-center justify-center text-5xl shrink-0 shadow-xl">
+                        🧠
+                    </div>
+                    <div class="space-y-1.5 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="detail-category" class="px-2.5 py-0.5 rounded-full bg-white/25 text-xs font-bold">ألغاز</span>
+                            <span id="detail-platform-badges" class="flex flex-wrap gap-1.5"></span>
+                        </div>
+                        <h2 id="detail-title" class="text-xl sm:text-3xl font-black leading-tight"></h2>
+                        <p id="detail-tagline" class="text-white/90 text-xs sm:text-sm"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 sm:p-7 space-y-6">
+                <!-- Primary Download & Install Actions -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="detail-apk-btn" onclick="handleApkDownload(activeGameId)" class="w-full px-5 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-200 transition-all active:scale-95">
+                        <i class="fa-brands fa-android text-lg"></i>
+                        <span data-i18n="downloadApkFull">تحميل ملف التثبيت (APK)</span>
+                    </button>
+                    <button id="detail-web-btn" onclick="handleWebPlay(activeGameId)" class="w-full px-5 py-3.5 rounded-2xl bg-gradient-to-l from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-black text-sm flex items-center justify-center gap-2 shadow-md shadow-indigo-200 transition-all active:scale-95">
+                        <i class="fa-solid fa-play"></i>
+                        <span data-i18n="playInstallPwa">تشغيل / تثبيت PWA</span>
+                    </button>
+                </div>
+
+                <!-- Specs Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-3 text-center">
+                        <div class="text-[11px] font-bold text-slate-400" data-i18n="specVersion">الإصدار</div>
+                        <div id="detail-version" class="text-sm font-black text-slate-800 mt-0.5">v1.0</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-3 text-center">
+                        <div class="text-[11px] font-bold text-slate-400" data-i18n="specSize">الحجم</div>
+                        <div id="detail-size" class="text-sm font-black text-slate-800 mt-0.5">18 MB</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-3 text-center">
+                        <div class="text-[11px] font-bold text-slate-400" data-i18n="specDownloads">التحميلات</div>
+                        <div id="detail-downloads" class="text-sm font-black text-emerald-600 mt-0.5">0</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-100 rounded-2xl p-3 text-center">
+                        <div class="text-[11px] font-bold text-slate-400" data-i18n="specViews">المشاهدات</div>
+                        <div id="detail-views" class="text-sm font-black text-indigo-600 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="space-y-2">
+                    <h3 class="text-base font-black text-slate-900" data-i18n="aboutGame">وصف اللعبة</h3>
+                    <p id="detail-desc" class="text-slate-600 text-sm leading-relaxed whitespace-pre-line"></p>
+                </div>
+
+                <!-- Mini Install Guide inside Modal -->
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 space-y-2.5">
+                    <h4 class="text-xs sm:text-sm font-black text-indigo-900 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-down text-indigo-600"></i>
+                        <span data-i18n="installGuideTitle">كيف تثبّت اللعبة مباشرة على هاتفك؟</span>
+                    </h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-700 leading-relaxed">
+                        <div class="bg-white/90 rounded-xl p-3 border border-indigo-100/80">
+                            <div class="font-black text-emerald-700 mb-1"><i class="fa-brands fa-android me-1"></i><span data-i18n="guideAndroidTitle">Android (ملف APK):</span></div>
+                            <p data-i18n="guideAndroidDesc">اضغط "تحميل ملف التثبيت (APK)"، ثم افتح الملف بعد اكتمال التحميل ووافق على "السماح بتثبيت التطبيقات من هذا المصدر" ليبدأ التثبيت فوراً.</p>
+                        </div>
+                        <div class="bg-white/90 rounded-xl p-3 border border-indigo-100/80">
+                            <div class="font-black text-indigo-700 mb-1"><i class="fa-solid fa-mobile-screen-button me-1"></i><span data-i18n="guidePwaTitle">iPhone / Android (Web PWA):</span></div>
+                            <p data-i18n="guidePwaDesc">افتح اللعبة ثم من قائمة المتصفح (⋮ في Chrome أو زر المشاركة في Safari) اختر "إضافة إلى الشاشة الرئيسية" لتظهر كأيقونة تطبيق مستقل.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ratings & Visitor Reviews -->
+                <div class="pt-4 border-t border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-star text-amber-400"></i>
+                            <span data-i18n="reviewsTitle">تقييمات ومراجعات الزوار</span>
+                        </h3>
+                        <button onclick="copyGameShareLink()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-share-nodes text-indigo-600"></i>
+                            <span data-i18n="shareBtn">مشاركة</span>
+                        </button>
+                    </div>
+
+                    <!-- Rating Summary -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 bg-slate-50 border border-slate-200/70 rounded-2xl p-4">
+                        <div class="sm:col-span-4 flex flex-col items-center justify-center border-b sm:border-b-0 sm:border-e border-slate-200 pb-3 sm:pb-0 sm:pe-3">
+                            <div id="detail-avg-rating" class="text-4xl font-black text-slate-900">5.0</div>
+                            <div id="detail-avg-stars" class="flex items-center gap-1 text-amber-400 text-xs my-1"></div>
+                            <div id="detail-reviews-count" class="text-xs font-bold text-slate-500">0 مراجعة</div>
+                        </div>
+                        <div id="detail-rating-bars" class="sm:col-span-8 flex flex-col justify-center gap-1.5">
+                            <!-- Bars by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Write Review Form -->
+                    <form id="review-form" onsubmit="submitReview(event)" class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-sm">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input
+                                type="text"
+                                id="review-author"
+                                data-i18n-placeholder="reviewAuthorPlaceholder"
+                                placeholder="اسمك (اختياري)"
+                                class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none"
+                            >
+                            <div class="flex items-center justify-between sm:justify-end gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2">
+                                <span class="text-xs font-bold text-slate-600" data-i18n="yourRating">تقييمك:</span>
+                                <div id="review-star-picker" class="flex items-center gap-1 text-lg cursor-pointer"></div>
+                            </div>
+                        </div>
+                        <textarea
+                            id="review-text"
+                            required
+                            rows="2"
+                            data-i18n-placeholder="reviewTextPlaceholder"
+                            placeholder="اكتب رأيك وتجربتك مع اللعبة..."
+                            class="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none resize-none"
+                        ></textarea>
+                        <div class="flex justify-end">
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-all active:scale-95">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span data-i18n="postReview">نشر المراجعة</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Reviews List -->
+                    <div id="detail-reviews-list" class="space-y-2.5 max-h-64 overflow-y-auto pe-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: Developer Dashboard ==================== -->
+    <div id="dashboard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto border border-slate-200">
+            <div class="sticky top-0 bg-white/95 backdrop-blur px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between z-10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-xl font-black text-slate-900" data-i18n="dashTitle">لوحة المطور وإدارة المتجر</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500" data-i18n="dashSub">أضف ألعاباً جديدة بروابط APK أو Web، وعدّل الألعاب الحالية وتابع الإحصائيات</p>
+                    </div>
+                </div>
+                <button onclick="closeDashboardModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 space-y-6">
+                <!-- Store Stats Summary -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-indigo-600" data-i18n="statGames">إجمالي الألعاب</div>
+                        <div id="dash-stat-games" class="text-2xl font-black text-indigo-950 mt-1">0</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-emerald-600" data-i18n="statDownloads">إجمالي التحميلات</div>
+                        <div id="dash-stat-downloads" class="text-2xl font-black text-emerald-950 mt-1">0</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-amber-600" data-i18n="statAvgRating">متوسط التقييم</div>
+                        <div id="dash-stat-avg" class="text-2xl font-black text-amber-950 mt-1">5.0</div>
+                    </div>
+                    <div class="bg-violet-50 border border-violet-100 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-violet-600" data-i18n="statReviews">إجمالي المراجعات</div>
+                        <div id="dash-stat-reviews" class="text-2xl font-black text-violet-950 mt-1">0</div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Tabs -->
+                <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
+                    <button id="tab-btn-manage" onclick="switchDashTab('manage')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white transition-colors">
+                        <i class="fa-solid fa-grid-2 me-1"></i>
+                        <span data-i18n="tabManage">الألعاب المنشورة</span>
+                    </button>
+                    <button id="tab-btn-form" onclick="switchDashTab('form')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+                        <i class="fa-solid fa-plus me-1"></i>
+                        <span id="tab-form-label" data-i18n="tabAdd">إضافة لعبة جديدة</span>
+                    </button>
+                </div>
+
+                <!-- Manage Games List -->
+                <div id="dash-tab-manage" class="space-y-2.5"></div>
+
+                <!-- Add / Edit Game Form -->
+                <form id="game-form" onsubmit="saveGame(event)" class="hidden space-y-4">
+                    <input type="hidden" id="edit-id">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fNameAr">اسم اللعبة (عربي) *</label>
+                            <input type="text" id="f-name-ar" required placeholder="مثال: عقل اللانهاية" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fNameEn">اسم اللعبة (إنجليزي)</label>
+                            <input type="text" id="f-name-en" placeholder="Example: Infinity Mind" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fCategory">التصنيف *</label>
+                            <select id="f-category" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:border-indigo-500 outline-none">
+                                <option value="puzzle" data-i18n="catPuzzle">ألغاز وذكاء</option>
+                                <option value="action" data-i18n="catAction">أكشن</option>
+                                <option value="strategy" data-i18n="catStrategy">استراتيجية</option>
+                                <option value="racing" data-i18n="catRacing">سباق</option>
+                                <option value="adventure" data-i18n="catAdventure">مغامرات</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fVersion">رقم الإصدار *</label>
+                            <input type="text" id="f-version" required value="v1.0" placeholder="v1.0" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fSize">حجم الملف (MB) *</label>
+                            <input type="number" id="f-size" required step="0.1" min="0.1" value="18" placeholder="24" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fDesc">وصف اللعبة *</label>
+                        <textarea id="f-desc" required rows="3" placeholder="اشرح فكرة اللعبة ومميزاتها..." class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fApkUrl">رابط تحميل APK المباشر (GitHub Releases / إلخ)</label>
+                            <input type="text" id="f-apk-url" placeholder="https://github.com/.../game.apk" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="fWebUrl">رابط اللعب على الويب / PWA (game.html أو https://...)</label>
+                            <input type="text" id="f-web-url" placeholder="infinity_mind_v3_fixed.html" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Platforms -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-2" data-i18n="fPlatforms">المنصات المتوفرة</label>
+                        <div class="flex flex-wrap gap-2.5">
+                            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-800 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" name="plat" value="APK" checked class="accent-emerald-600">
+                                <i class="fa-brands fa-android"></i> Android APK
+                            </label>
+                            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-indigo-200 bg-indigo-50/70 text-indigo-800 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" name="plat" value="Web" checked class="accent-indigo-600">
+                                <i class="fa-solid fa-globe"></i> Web / PWA
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Emoji & Gradient -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2" data-i18n="fEmoji">أيقونة اللعبة</label>
+                            <div id="emoji-picker" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-2" data-i18n="fGradient">تدرج اللون</label>
+                            <div id="gradient-picker" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-200">
+                        <button type="button" onclick="switchDashTab('manage')" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold" data-i18n="cancel">إلغاء</button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-l from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-bold shadow-md transition-all active:scale-95">
+                            <i class="fa-solid fa-floppy-disk me-1"></i>
+                            <span id="save-btn-text" data-i18n="savePublish">حفظ ونشر</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: Deploy & APK Hosting Guide ==================== -->
+    <div id="deploy-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto border border-slate-200 p-6 sm:p-7 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                <h3 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-indigo-600"></i>
+                    <span data-i18n="deployTitle">دليل نشر المتجر ورفع ملفات APK</span>
+                </h3>
+                <button onclick="closeDeployModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4">
+                    <h4 class="font-black text-indigo-900 mb-1" data-i18n="dep1Title">1. استضافة المتجر مجاناً (Netlify Drop)</h4>
+                    <p data-i18n="dep1Desc">ضع ملف <strong>index.html</strong> في مجلد على جهازك، ثم افتح <strong>app.netlify.com/drop</strong> واسحب المجلد لتحصل على رابط متجر حقيقي فوراً.</p>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4">
+                    <h4 class="font-black text-emerald-900 mb-1" data-i18n="dep2Title">2. رفع ملفات الألعاب (APK) على GitHub Releases</h4>
+                    <p data-i18n="dep2Desc">أنشئ مستودعاً مجانياً على <strong>GitHub</strong>، ثم ادخل إلى <strong>Releases > Create a new release</strong> وارفع ملف <strong>.apk</strong> (يدعم حتى 2GB للملف). انسخ رابط الملف وضعه في حقل <strong>رابط تحميل APK</strong> بلوحة المطور.</p>
+                </div>
+                <div class="bg-violet-50 border border-violet-100 rounded-2xl p-4">
+                    <h4 class="font-black text-violet-900 mb-1" data-i18n="dep3Title">3. تفعيل قاعدة بيانات Firebase للمراجعات</h4>
+                    <p data-i18n="dep3Desc">لجعل الألعاب والمراجعات تتزامن لجميع الزوار، أنشئ مشروعاً مجانياً في <strong>Firebase Console</strong>، فعّل <strong>Firestore Database</strong> و<strong>Anonymous Auth</strong>، ثم الصق إعدادات <code>FIREBASE_CONFIG</code> داخل الكود أسفل الصفحة.</p>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-slate-100">
+                <button onclick="closeDeployModal()" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm" data-i18n="gotIt">فهمت ذلك</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. Dynamic PWA Manifest Injection (Makes Store Installable)
+        // ============================================================
+        let deferredInstallPrompt = null;
+        (function injectPwaManifest() {
+            const manifest = {
+                name: "متجر ألعابي | MyGameStore",
+                short_name: "متجر ألعابي",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#F6F8FC",
+                theme_color: "#4F46E5",
+                icons: [{
+                    src: "data:image/svg+xml," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='#4F46E5'/><text x='50%' y='58%' font-size='96' text-anchor='middle' dominant-baseline='middle'>🎮</text></svg>`),
+                    sizes: "192x192",
+                    type: "image/svg+xml"
+                }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        })();
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+        });
+
+        function triggerInstallStore() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
+            } else {
+                showToast(
+                    currentLang === 'ar'
+                        ? 'لتثبيت المتجر: اضغط زر المشاركة أو القائمة (⋮) في المتصفح واختر "إضافة إلى الشاشة الرئيسية".'
+                        : 'To install: open browser menu (⋮ or Share) and select "Add to Home Screen".',
+                    'info',
+                    4500
+                );
+            }
+        }
+
+        // ============================================================
+        // 2. Translations (Arabic RTL / English LTR)
+        // ============================================================
+        const i18n = {
+            ar: {
+                brandTitle: "متجر ألعابي",
+                searchPlaceholder: "ابحث باسم اللعبة أو الوصف...",
+                statusCloud: "سحابي مباشر",
+                statusLocal: "وضع محلي",
+                installStoreBtn: "تثبيت المتجر",
+                deployGuideBtn: "دليل النشر وAPK",
+                devBtn: "لوحة المطور",
+                heroBadge: "اللعبة المميزة",
+                downloadApkBtn: "تحميل APK",
+                playWebBtn: "تثبيت / لعب",
+                detailsShort: "التفاصيل",
+                detailsBtn: "عرض التفاصيل",
+                catAll: "الكل",
+                catPuzzle: "ألغاز وذكاء",
+                catAction: "أكشن",
+                catStrategy: "استراتيجية",
+                catRacing: "سباق",
+                catAdventure: "مغامرات",
+                sortNewest: "الأحدث",
+                sortTopRated: "الأعلى تقييماً",
+                sortMostDownloaded: "الأكثر تحميلاً",
+                sortSmallest: "الأصغر حجماً",
+                emptyTitle: "لا توجد ألعاب مطابقة لبحثك",
+                emptySub: "جرب البحث بكلمة أخرى أو اختر تصنيفاً مختلفاً.",
+                resetFilters: "إعادة تعيين الفلاتر",
+                footerBrand: "متجر ألعابي | MyGameStore",
+                footerNote: "متجر ألعاب مستقل جاهز للنشر على الإنترنت • يدعم تحميل APK وتثبيت PWA ومراجعات الزوار.",
+                downloadApkFull: "تحميل ملف التثبيت (APK)",
+                playInstallPwa: "تشغيل / تثبيت PWA",
+                specVersion: "الإصدار",
+                specSize: "الحجم",
+                specDownloads: "التحميلات",
+                specViews: "المشاهدات",
+                aboutGame: "وصف اللعبة",
+                installGuideTitle: "كيف تثبّت اللعبة مباشرة على هاتفك؟",
+                guideAndroidTitle: "Android (ملف APK):",
+                guideAndroidDesc: "اضغط \"تحميل ملف التثبيت (APK)\"، ثم افتح الملف بعد اكتمال التحميل ووافق على \"السماح بتثبيت التطبيقات من هذا المصدر\" ليبدأ التثبيت فوراً.",
+                guidePwaTitle: "iPhone / Android (Web PWA):",
+                guidePwaDesc: "افتح اللعبة ثم من قائمة المتصفح (⋮ في Chrome أو زر المشاركة في Safari) اختر \"إضافة إلى الشاشة الرئيسية\" لتظهر كأيقونة تطبيق مستقل.",
+                reviewsTitle: "تقييمات ومراجعات الزوار",
+                shareBtn: "مشاركة",
+                reviewAuthorPlaceholder: "اسمك (اختياري)",
+                yourRating: "تقييمك:",
+                reviewTextPlaceholder: "اكتب رأيك وتجربتك مع اللعبة...",
+                postReview: "نشر المراجعة",
+                noReviews: "لا توجد مراجعات بعد. كن أول من يقيّم هذه اللعبة!",
+                visitor: "زائر",
+                dashTitle: "لوحة المطور وإدارة المتجر",
+                dashSub: "أضف ألعاباً جديدة بروابط APK أو Web، وعدّل الألعاب الحالية وتابع الإحصائيات",
+                statGames: "إجمالي الألعاب",
+                statDownloads: "إجمالي التحميلات",
+                statAvgRating: "متوسط التقييم",
+                statReviews: "إجمالي المراجعات",
+                tabManage: "الألعاب المنشورة",
+                tabAdd: "إضافة لعبة جديدة",
+                tabEdit: "تعديل اللعبة",
+                fNameAr: "اسم اللعبة (عربي) *",
+                fNameEn: "اسم اللعبة (إنجليزي)",
+                fCategory: "التصنيف *",
+                fVersion: "رقم الإصدار *",
+                fSize: "حجم الملف (MB) *",
+                fDesc: "وصف اللعبة *",
+                fApkUrl: "رابط تحميل APK المباشر (GitHub Releases / إلخ)",
+                fWebUrl: "رابط اللعب على الويب / PWA (game.html أو https://...)",
+                fPlatforms: "المنصات المتوفرة",
+                fEmoji: "أيقونة اللعبة",
+                fGradient: "تدرج اللون",
+                cancel: "إلغاء",
+                savePublish: "حفظ ونشر",
+                saveEdit: "حفظ التعديلات",
+                deployTitle: "دليل نشر المتجر ورفع ملفات APK",
+                dep1Title: "1. استضافة المتجر مجاناً (Netlify Drop)",
+                dep1Desc: "ضع ملف index.html في مجلد على جهازك، ثم افتح app.netlify.com/drop واسحب المجلد لتحصل على رابط متجر حقيقي فوراً.",
+                dep2Title: "2. رفع ملفات الألعاب (APK) على GitHub Releases",
+                dep2Desc: "أنشئ مستودعاً مجانياً على GitHub، ثم ادخل إلى Releases > Create a new release وارفع ملف .apk (يدعم حتى 2GB للملف). انسخ رابط الملف وضعه في حقل رابط تحميل APK بلوحة المطور.",
+                dep3Title: "3. تفعيل قاعدة بيانات Firebase للمراجعات",
+                dep3Desc: "لجعل الألعاب والمراجعات تتزامن لجميع الزوار، أنشئ مشروعاً مجانياً في Firebase Console، فعّل Firestore Database وAnonymous Auth، ثم الصق إعدادات FIREBASE_CONFIG داخل الكود أسفل الصفحة.",
+                gotIt: "فهمت ذلك",
+                toastApkStarted: "جاري بدء تحميل ملف APK...",
+                toastNoApk: "لم يتم إضافة رابط APK لهذه اللعبة بعد. يمكنك إضافته من لوحة المطور أو تشغيل نسخة الويب.",
+                toastNoWeb: "لم يتم إضافة رابط الويب لهذه اللعبة بعد.",
+                toastSaved: "تم نشر اللعبة بنجاح!",
+                toastUpdated: "تم تحديث بيانات اللعبة!",
+                toastDeleted: "تم حذف اللعبة من المتجر.",
+                toastReview: "شكراً لك! تم نشر مراجعتك.",
+                toastCopied: "تم نسخ رابط اللعبة!",
+                resultsTxt: (n) => `${n} لعبة`,
+                reviewsTxt: (n) => `${n} مراجعة`
+            },
+            en: {
+                brandTitle: "MyGameStore",
+                searchPlaceholder: "Search by game name or description...",
+                statusCloud: "Cloud Live",
+                statusLocal: "Local Mode",
+                installStoreBtn: "Install Store",
+                deployGuideBtn: "Deploy & APK Guide",
+                devBtn: "Developer",
+                heroBadge: "Featured Game",
+                downloadApkBtn: "Download APK",
+                playWebBtn: "Install / Play",
+                detailsShort: "Details",
+                detailsBtn: "Details",
+                catAll: "All",
+                catPuzzle: "Puzzle",
+                catAction: "Action",
+                catStrategy: "Strategy",
+                catRacing: "Racing",
+                catAdventure: "Adventure",
+                sortNewest: "Newest",
+                sortTopRated: "Top Rated",
+                sortMostDownloaded: "Most Downloaded",
+                sortSmallest: "Smallest Size",
+                emptyTitle: "No matching games found",
+                emptySub: "Try another keyword or choose a different category.",
+                resetFilters: "Reset Filters",
+                footerBrand: "MyGameStore",
+                footerNote: "Indie game store ready to deploy • Supports APK downloads, PWA install, and visitor reviews.",
+                downloadApkFull: "Download Installer (APK)",
+                playInstallPwa: "Play / Install PWA",
+                specVersion: "Version",
+                specSize: "Size",
+                specDownloads: "Downloads",
+                specViews: "Views",
+                aboutGame: "About This Game",
+                installGuideTitle: "How to install directly on your phone?",
+                guideAndroidTitle: "Android (APK File):",
+                guideAndroidDesc: "Tap \"Download Installer (APK)\", open the downloaded file, and allow \"Install from unknown sources\" to complete installation.",
+                guidePwaTitle: "iPhone / Android (Web PWA):",
+                guidePwaDesc: "Open the game, tap browser menu (⋮ in Chrome or Share in Safari), and pick \"Add to Home Screen\" to install as an app icon.",
+                reviewsTitle: "Visitor Ratings & Reviews",
+                shareBtn: "Share",
+                reviewAuthorPlaceholder: "Your name (optional)",
+                yourRating: "Your rating:",
+                reviewTextPlaceholder: "Share your thoughts about this game...",
+                postReview: "Post Review",
+                noReviews: "No reviews yet. Be the first to review this game!",
+                visitor: "Visitor",
+                dashTitle: "Developer Dashboard",
+                dashSub: "Add new games with APK or Web links, edit existing titles, and view stats",
+                statGames: "Total Games",
+                statDownloads: "Total Downloads",
+                statAvgRating: "Avg Rating",
+                statReviews: "Total Reviews",
+                tabManage: "Published Games",
+                tabAdd: "Add New Game",
+                tabEdit: "Edit Game",
+                fNameAr: "Game Title (Arabic) *",
+                fNameEn: "Game Title (English)",
+                fCategory: "Category *",
+                fVersion: "Version *",
+                fSize: "File Size (MB) *",
+                fDesc: "Description *",
+                fApkUrl: "Direct APK URL (GitHub Releases / etc.)",
+                fWebUrl: "Web / PWA URL (game.html or https://...)",
+                fPlatforms: "Platforms",
+                fEmoji: "Game Icon",
+                fGradient: "Color Gradient",
+                cancel: "Cancel",
+                savePublish: "Save & Publish",
+                saveEdit: "Save Changes",
+                deployTitle: "Deploy Store & APK Hosting Guide",
+                dep1Title: "1. Host the Store for Free (Netlify Drop)",
+                dep1Desc: "Place index.html in a folder, open app.netlify.com/drop, and drag the folder to get a live store URL instantly.",
+                dep2Title: "2. Upload APK Files on GitHub Releases",
+                dep2Desc: "Create a free GitHub repository, open Releases > Create a new release, upload your .apk (up to 2GB), and paste the direct link into the APK URL field.",
+                dep3Title: "3. Enable Firebase for Live Reviews",
+                dep3Desc: "For global syncing of games and reviews, create a free Firebase project, enable Firestore & Anonymous Auth, and paste FIREBASE_CONFIG at the bottom of the file.",
+                gotIt: "Got it",
+                toastApkStarted: "Starting APK download...",
+                toastNoApk: "No APK link set for this game yet. Add one in the Developer Dashboard or play the Web version.",
+                toastNoWeb: "No Web link set for this game yet.",
+                toastSaved: "Game published successfully!",
+                toastUpdated: "Game updated!",
+                toastDeleted: "Game removed from store.",
+                toastReview: "Thanks! Your review is live.",
+                toastCopied: "Game link copied!",
+                resultsTxt: (n) => `${n} games`,
+                reviewsTxt: (n) => `${n} reviews`
+            }
+        };
+
+        // ============================================================
+        // 3. Seed Catalog (6 Games including INFINITY MIND v3.0)
+        // ============================================================
+        const EMOJIS = ['🧠', '🧭', '♟️', '🏎️', '⚔️', '🚀', '🎮', '🧩', '🏰', '🔮', '🎯', '🌟'];
+        const GRADIENTS = [
+            'from-indigo-600 via-violet-600 to-purple-600',
+            'from-emerald-500 via-teal-500 to-cyan-600',
+            'from-amber-500 via-orange-500 to-rose-500',
+            'from-sky-500 via-blue-600 to-indigo-600',
+            'from-rose-500 via-pink-500 to-purple-600',
+            'from-slate-700 via-slate-800 to-indigo-900'
+        ];
+
+        const SEED_GAMES = [
+            {
+                id: 'infinity-mind-v3',
+                nameAr: 'INFINITY MIND – عقل اللانهاية',
+                nameEn: 'INFINITY MIND v3.0',
+                category: 'puzzle',
+                desc: 'ألغاز ذكية بعالم معكوس وقوانين مخفية ومولد مراحل لا نهائي (BFS). تحدَّ ذكاءك بدون إنترنت وبواجهة عربية وإنجليزية كاملة.',
+                version: 'v3.0',
+                sizeMB: 18.0,
+                apkUrl: '',
+                webUrl: 'infinity_mind_v3_fixed.html',
+                platforms: ['APK', 'Web'],
+                emoji: '🧠',
+                gradient: 'from-indigo-600 via-violet-600 to-purple-600',
+                downloads: 1240,
+                views: 3180,
+                createdAt: Date.now() - 86400000 * 1
+            },
+            {
+                id: 'maze-guardian',
+                nameAr: 'حارس المتاهة الذكي',
+                nameEn: 'Maze Guardian',
+                category: 'adventure',
+                desc: 'مغامرة شيقة داخل متاهات هندسية متجددة في كل جولة. تفادَ الفخاخ، اجمع المفاتيح السرية، وافتح البوابة قبل نفاد الوقت.',
+                version: 'v1.4',
+                sizeMB: 24.5,
+                apkUrl: '',
+                webUrl: '',
+                platforms: ['APK', 'Web'],
+                emoji: '🧭',
+                gradient: 'from-emerald-500 via-teal-500 to-cyan-600',
+                downloads: 780,
+                views: 1820,
+                createdAt: Date.now() - 86400000 * 3
+            },
+            {
+                id: 'board-tactics',
+                nameAr: 'تكتيك الرقعة',
+                nameEn: 'Board Tactics',
+                category: 'strategy',
+                desc: 'لعبة شطرنج وتخطيط تكتيكي سريعة ضد ذكاء اصطناعي متدرج الصعوبة. سيطر على الموارد وتفوق في جولات حاسمة.',
+                version: 'v2.1',
+                sizeMB: 14.2,
+                apkUrl: '',
+                webUrl: '',
+                platforms: ['APK', 'Web'],
+                emoji: '♟️',
+                gradient: 'from-sky-500 via-blue-600 to-indigo-600',
+                downloads: 940,
+                views: 2150,
+                createdAt: Date.now() - 86400000 * 5
+            },
+            {
+                id: 'neon-drift',
+                nameAr: 'سباق النيون السريع',
+                nameEn: 'Neon Drift Rush',
+                category: 'racing',
+                desc: 'اندفع بسرعة الضوء وتفادَ العقبات المضيئة في عالم مستقبلي. اجمع طاقة النيون وحطم رقمك القياسي.',
+                version: 'v1.8',
+                sizeMB: 31.0,
+                apkUrl: '',
+                webUrl: '',
+                platforms: ['APK'],
+                emoji: '🏎️',
+                gradient: 'from-rose-500 via-pink-500 to-purple-600',
+                downloads: 1120,
+                views: 2490,
+                createdAt: Date.now() - 86400000 * 7
+            },
+            {
+                id: 'shadow-knight',
+                nameAr: 'فارس الظلال',
+                nameEn: 'Shadow Knight Arena',
+                category: 'action',
+                desc: 'قتال أكشن سريع ضد موجات الأعداء والزعماء الضخام. طوّر سيفك ومهاراتك الخاصة واكتشف دروعاً أسطورية.',
+                version: 'v1.2',
+                sizeMB: 42.0,
+                apkUrl: '',
+                webUrl: '',
+                platforms: ['APK'],
+                emoji: '⚔️',
+                gradient: 'from-amber-500 via-orange-500 to-rose-500',
+                downloads: 650,
+                views: 1540,
+                createdAt: Date.now() - 86400000 * 10
+            },
+            {
+                id: 'orbit-defense',
+                nameAr: 'مدافع المجرة',
+                nameEn: 'Orbit Defense',
+                category: 'strategy',
+                desc: 'احمِ محطتك الفضائية من أسراب النيازك والسفن المعادية عبر بناء أبراج ليزر متطورة وإدارة الطاقة بذكاء.',
+                version: 'v1.0',
+                sizeMB: 9.8,
+                apkUrl: '',
+                webUrl: '',
+                platforms: ['Web'],
+                emoji: '🚀',
+                gradient: 'from-slate-700 via-slate-800 to-indigo-900',
+                downloads: 520,
+                views: 1190,
+                createdAt: Date.now() - 86400000 * 14
+            }
+        ];
+
+        const SEED_REVIEWS = [
+            { id: 'r1', gameId: 'infinity-mind-v3', author: 'أحمد العلي', rating: 5, text: 'أفضل لعبة ألغاز عربية لعبتها! فكرة العالم المعكوس عبقرية وتصميمها مريح جداً للعين.', createdAt: Date.now() - 3600000 * 3 },
+            { id: 'r2', gameId: 'infinity-mind-v3', author: 'سارة محمد', rating: 5, text: 'تعمل بسلاسة على هاتفي بدون إنترنت، ومولد المراحل اللانهائي يجعلني أعود لها كل يوم.', createdAt: Date.now() - 3600000 * 12 },
+            { id: 'r3', gameId: 'neon-drift', author: 'خالد حسن', rating: 4, text: 'السرعة والمؤثرات البصرية ممتازة جداً!', createdAt: Date.now() - 3600000 * 24 },
+            { id: 'r4', gameId: 'board-tactics', author: 'عمر سالم', rating: 5, text: 'ذكاء اصطناعي متوازن وجولات سريعة ممتعة في أي وقت.', createdAt: Date.now() - 3600000 * 36 }
+        ];
+
+        // ============================================================
+        // 4. State & Storage Helpers
+        // ============================================================
+        let currentLang = localStorage.getItem('mgs2_lang') || 'ar';
+        let currentCategory = 'all';
+        let currentSort = 'newest';
+        let gridDensity = 'normal';
+        let searchQuery = '';
+        let activeGameId = null;
+        let featuredGameId = 'infinity-mind-v3';
+        let selectedReviewStars = 5;
+        let selectedEmoji = EMOJIS[0];
+        let selectedGradient = GRADIENTS[0];
+        window.cloudAPI = null;
+
+        let games = JSON.parse(localStorage.getItem('mgs2_games'));
+        if (!Array.isArray(games) || games.length === 0) {
+            games = SEED_GAMES;
+            localStorage.setItem('mgs2_games', JSON.stringify(games));
+        }
+        let reviews = JSON.parse(localStorage.getItem('mgs2_reviews'));
+        if (!Array.isArray(reviews)) {
+            reviews = SEED_REVIEWS;
+            localStorage.setItem('mgs2_reviews', JSON.stringify(reviews));
+        }
+
+        function saveLocal() {
+            localStorage.setItem('mgs2_games', JSON.stringify(games));
+            localStorage.setItem('mgs2_reviews', JSON.stringify(reviews));
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyLanguage(currentLang);
+            renderPickers();
+            renderAll();
+        });
+
+        // ============================================================
+        // 5. Language & Helpers
+        // ============================================================
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            localStorage.setItem('mgs2_lang', currentLang);
+            applyLanguage(currentLang);
+            renderAll();
+            if (activeGameId) renderDetailReviews(activeGameId);
+        }
+
+        function applyLanguage(lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('lang-label').textContent = lang === 'ar' ? 'EN' : 'عربي';
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const k = el.getAttribute('data-i18n');
+                if (typeof i18n[lang][k] === 'string') el.textContent = i18n[lang][k];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const k = el.getAttribute('data-i18n-placeholder');
+                if (i18n[lang][k]) el.placeholder = i18n[lang][k];
+            });
+            updateCloudBadge(Boolean(window.cloudAPI && window.cloudAPI.isLive));
+        }
+
+        function updateCloudBadge(isLive) {
+            const badge = document.getElementById('cloud-badge');
+            const dot = document.getElementById('cloud-dot');
+            const text = document.getElementById('cloud-text');
+            if (!badge) return;
+            if (isLive) {
+                badge.className = 'hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-bold';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                text.textContent = i18n[currentLang].statusCloud;
+            } else {
+                badge.className = 'hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 text-xs font-bold';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+                text.textContent = i18n[currentLang].statusLocal;
+            }
+        }
+
+        function esc(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        function fmtNum(n) {
+            n = Number(n || 0);
+            return n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n);
+        }
+
+        function getGameTitle(g) {
+            return currentLang === 'en' && g.nameEn ? g.nameEn : (g.nameAr || g.nameEn || '');
+        }
+
+        function getCatLabel(id) {
+            const map = { all:'catAll', puzzle:'catPuzzle', action:'catAction', strategy:'catStrategy', racing:'catRacing', adventure:'catAdventure' };
+            return i18n[currentLang][map[id] || 'catPuzzle'];
+        }
+
+        function getGameReviews(gameId) {
+            return reviews.filter(r => r.gameId === gameId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        }
+
+        function getRatingStats(gameId) {
+            const list = getGameReviews(gameId);
+            if (!list.length) return { avg: 5.0, count: 0 };
+            return { avg: list.reduce((s, r) => s + Number(r.rating || 5), 0) / list.length, count: list.length };
+        }
+
+        // ============================================================
+        // 6. Render Storefront (Hero, Categories, Smooth Grid)
+        // ============================================================
+        function renderAll() {
+            renderHero();
+            renderCategories();
+            renderGrid();
+            renderDashboardStats();
+        }
+
+        function renderHero() {
+            const featured = games.find(g => g.id === featuredGameId) || games[0];
+            if (!featured) {
+                document.getElementById('hero-section').classList.add('hidden');
+                return;
+            }
+            featuredGameId = featured.id;
+            document.getElementById('hero-section').classList.remove('hidden');
+            const rs = getRatingStats(featured.id);
+            document.getElementById('hero-emoji').textContent = featured.emoji || '🎮';
+            document.getElementById('hero-title').textContent = getGameTitle(featured);
+            document.getElementById('hero-desc').textContent = featured.desc;
+            document.getElementById('hero-version').textContent = featured.version || 'v1.0';
+            document.getElementById('hero-size').textContent = `${featured.sizeMB || 0} MB`;
+            document.getElementById('hero-rating').textContent = rs.avg.toFixed(1);
+            document.getElementById('hero-downloads').textContent = fmtNum(featured.downloads);
+        }
+
+        function renderCategories() {
+            const cats = [
+                { id: 'all', icon: 'fa-border-all' },
+                { id: 'puzzle', icon: 'fa-puzzle-piece' },
+                { id: 'action', icon: 'fa-bolt' },
+                { id: 'strategy', icon: 'fa-chess-knight' },
+                { id: 'racing', icon: 'fa-flag-checkered' },
+                { id: 'adventure', icon: 'fa-compass' }
+            ];
+            document.getElementById('category-pills').innerHTML = cats.map(c => {
+                const active = currentCategory === c.id;
+                return `
+                    <button onclick="setCategory('${c.id}')" class="px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap flex items-center gap-1.5 transition-all active:scale-95 ${active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600'}">
+                        <i class="fa-solid ${c.icon}"></i>
+                        <span>${getCatLabel(c.id)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setGridDensity(mode) {
+            gridDensity = mode;
+            const grid = document.getElementById('games-grid');
+            const btnNorm = document.getElementById('view-normal-btn');
+            const btnComp = document.getElementById('view-compact-btn');
+            if (mode === 'compact') {
+                grid.className = 'grid grid-cols-2 lg:grid-cols-2 gap-3.5 sm:gap-5 transition-all duration-300';
+                btnComp.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors';
+                btnNorm.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors';
+            } else {
+                grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 transition-all duration-300';
+                btnNorm.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition-colors';
+                btnComp.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors';
+            }
+        }
+
+        function getFilteredGames() {
+            let list = games.filter(g => {
+                const matchCat = currentCategory === 'all' || g.category === currentCategory;
+                const q = searchQuery;
+                const txt = `${g.nameAr} ${g.nameEn} ${g.desc} ${g.category}`.toLowerCase();
+                return matchCat && (!q || txt.includes(q));
+            });
+
+            if (currentSort === 'newest') list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            else if (currentSort === 'topRated') list.sort((a, b) => getRatingStats(b.id).avg - getRatingStats(a.id).avg);
+            else if (currentSort === 'mostDownloaded') list.sort((a, b) => Number(b.downloads || 0) - Number(a.downloads || 0));
+            else if (currentSort === 'smallestSize') list.sort((a, b) => Number(a.sizeMB || 999) - Number(b.sizeMB || 999));
+
+            return list;
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('games-grid');
+            const empty = document.getElementById('empty-state');
+            const list = getFilteredGames();
+            document.getElementById('results-count').textContent = i18n[currentLang].resultsTxt(list.length);
+
+            if (!list.length) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = list.map((g, idx) => {
+                const rs = getRatingStats(g.id);
+                const plats = g.platforms || ['APK', 'Web'];
+                const hasApk = plats.includes('APK');
+                const platBadges = plats.map(p =>
+                    p === 'APK'
+                        ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[10px] font-black"><i class="fa-brands fa-android me-0.5"></i>APK</span>`
+                        : `<span class="px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200/80 text-indigo-700 text-[10px] font-black"><i class="fa-solid fa-globe me-0.5"></i>Web</span>`
+                ).join('');
+
+                return `
+                    <article style="animation-delay:${Math.min(idx * 45, 300)}ms" class="animate-card group bg-white rounded-3xl border border-slate-200/80 shadow-soft hover:shadow-card-hover overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1">
+                        <!-- Card Cover -->
+                        <div onclick="openDetailModal('${g.id}')" class="relative h-36 sm:h-40 bg-gradient-to-br ${g.gradient || GRADIENTS[0]} flex items-center justify-center cursor-pointer overflow-hidden">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(255,255,255,0.22),transparent_60%)]"></div>
+                            <span class="text-6xl drop-shadow-md group-hover:scale-110 transition-transform duration-300 select-none">${esc(g.emoji || '🎮')}</span>
+                            <span class="absolute top-3 start-3 px-2.5 py-0.5 rounded-full bg-black/30 backdrop-blur text-white text-[10px] font-bold">${getCatLabel(g.category)}</span>
+                            <span class="absolute top-3 end-3 px-2 py-0.5 rounded-md bg-white/90 text-slate-900 text-[10px] font-black shadow-sm">${esc(g.version || 'v1.0')}</span>
+                            <span class="absolute bottom-2.5 end-3 px-2 py-0.5 rounded-md bg-black/30 backdrop-blur text-white text-[10px] font-bold">${g.sizeMB || 0} MB</span>
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div onclick="openDetailModal('${g.id}')" class="cursor-pointer space-y-1">
+                                <h3 class="text-sm sm:text-base font-black text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1">${esc(getGameTitle(g))}</h3>
+                                <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed min-h-[2.4em]">${esc(g.desc)}</p>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                                    <div class="flex items-center gap-1">${platBadges}</div>
+                                    <span class="inline-flex items-center gap-1 text-xs font-black text-slate-800">
+                                        <i class="fa-solid fa-star text-amber-400 text-[11px]"></i>
+                                        ${rs.avg.toFixed(1)}
+                                        <span class="text-slate-400 font-semibold text-[10px]">(${rs.count})</span>
+                                    </span>
+                                </div>
+
+                                <!-- Quick Actions -->
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="openDetailModal('${g.id}')" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] sm:text-xs font-bold flex items-center justify-center gap-1 transition-colors">
+                                        <i class="fa-solid fa-circle-info"></i>
+                                        <span class="truncate">${i18n[currentLang].detailsBtn}</span>
+                                    </button>
+                                    ${hasApk
+                                        ? `<button onclick="handleApkDownload('${g.id}')" class="px-2.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 shadow-sm transition-all active:scale-95">
+                                            <i class="fa-brands fa-android"></i>
+                                            <span class="truncate">${i18n[currentLang].downloadApkBtn}</span>
+                                        </button>`
+                                        : `<button onclick="handleWebPlay('${g.id}')" class="px-2.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] sm:text-xs font-black flex items-center justify-center gap-1 shadow-sm transition-all active:scale-95">
+                                            <i class="fa-solid fa-play text-[10px]"></i>
+                                            <span class="truncate">${i18n[currentLang].playWebBtn}</span>
+                                        </button>`
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ============================================================
+        // 7. Filtering & Sorting
+        // ============================================================
+        function setCategory(id) { currentCategory = id; renderCategories(); renderGrid(); }
+        function handleSort(val) { currentSort = val; renderGrid(); }
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            const d = document.getElementById('search-desktop');
+            const m = document.getElementById('search-mobile');
+            if (d && d.value !== val) d.value = val;
+            if (m && m.value !== val) m.value = val;
+            renderGrid();
+        }
+        function resetFilters() {
+            currentCategory = 'all';
+            currentSort = 'newest';
+            document.getElementById('sort-select').value = 'newest';
+            handleSearch('');
+            renderCategories();
+            renderGrid();
+        }
+
+        // ============================================================
+        // 8. Download, Play & Detail Modal
+        // ============================================================
+        function heroDownloadApk() { handleApkDownload(featuredGameId); }
+        function heroOpenPlay() { handleWebPlay(featuredGameId); }
+
+        function handleApkDownload(gameId) {
+            const g = games.find(x => x.id === gameId);
+            if (!g) return;
+            if (!g.apkUrl) {
+                openDetailModal(gameId);
+                showToast(i18n[currentLang].toastNoApk, 'info', 3500);
+                return;
+            }
+            g.downloads = Number(g.downloads || 0) + 1;
+            syncGameUpdate(g.id, { downloads: g.downloads });
+            if (activeGameId === g.id) document.getElementById('detail-downloads').textContent = fmtNum(g.downloads);
+            showToast(i18n[currentLang].toastApkStarted, 'success');
+            window.open(g.apkUrl, '_blank');
+        }
+
+        function handleWebPlay(gameId) {
+            const g = games.find(x => x.id === gameId);
+            if (!g) return;
+            if (!g.webUrl) {
+                openDetailModal(gameId);
+                showToast(i18n[currentLang].toastNoWeb, 'info', 3000);
+                return;
+            }
+            g.downloads = Number(g.downloads || 0) + 1;
+            syncGameUpdate(g.id, { downloads: g.downloads });
+            if (activeGameId === g.id) document.getElementById('detail-downloads').textContent = fmtNum(g.downloads);
+            window.open(g.webUrl, '_blank');
+        }
+
+        function openDetailModal(gameId) {
+            const g = games.find(x => x.id === gameId);
+            if (!g) return;
+            activeGameId = g.id;
+            g.views = Number(g.views || 0) + 1;
+            syncGameUpdate(g.id, { views: g.views });
+
+            document.getElementById('detail-banner').className = `relative p-5 sm:p-8 text-white bg-gradient-to-br ${g.gradient || GRADIENTS[0]}`;
+            document.getElementById('detail-icon').textContent = g.emoji || '🎮';
+            document.getElementById('detail-category').textContent = getCatLabel(g.category);
+            document.getElementById('detail-title').textContent = getGameTitle(g);
+            document.getElementById('detail-tagline').textContent = (g.platforms || []).includes('APK') ? 'Android APK • Web PWA' : 'Web PWA';
+            document.getElementById('detail-desc').textContent = g.desc;
+            document.getElementById('detail-version').textContent = g.version || 'v1.0';
+            document.getElementById('detail-size').textContent = `${g.sizeMB || 0} MB`;
+            document.getElementById('detail-downloads').textContent = fmtNum(g.downloads);
+            document.getElementById('detail-views').textContent = fmtNum(g.views);
+
+            document.getElementById('detail-platform-badges').innerHTML = (g.platforms || ['Web']).map(p =>
+                `<span class="px-2.5 py-0.5 rounded-full bg-white/20 text-white text-xs font-bold">${p === 'APK' ? '<i class="fa-brands fa-android me-1"></i>APK' : '<i class="fa-solid fa-globe me-1"></i>Web'}</span>`
+            ).join('');
+
+            selectedReviewStars = 5;
+            renderStarPicker();
+            renderDetailReviews(g.id);
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.getElementById('detail-modal').classList.remove('flex');
+            activeGameId = null;
+        }
+
+        function copyGameShareLink() {
+            const url = `${window.location.href.split('#')[0]}#game=${activeGameId}`;
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(i18n[currentLang].toastCopied, 'success');
+        }
+
+        // ============================================================
+        // 9. Ratings & Visitor Reviews
+        // ============================================================
+        function renderStarPicker() {
+            document.getElementById('review-star-picker').innerHTML = [1,2,3,4,5].map(s =>
+                `<i onclick="setReviewStars(${s})" class="fa-solid fa-star transition-transform hover:scale-125 ${s <= selectedReviewStars ? 'text-amber-400' : 'text-slate-300'}"></i>`
+            ).join('');
+        }
+        function setReviewStars(s) { selectedReviewStars = s; renderStarPicker(); }
+
+        function renderDetailReviews(gameId) {
+            const list = getGameReviews(gameId);
+            const rs = getRatingStats(gameId);
+            document.getElementById('detail-avg-rating').textContent = rs.avg.toFixed(1);
+            document.getElementById('detail-reviews-count').textContent = i18n[currentLang].reviewsTxt(rs.count);
+            document.getElementById('detail-avg-stars').innerHTML = [1,2,3,4,5].map(s =>
+                `<i class="fa-solid fa-star ${s <= Math.round(rs.avg) ? 'text-amber-400' : 'text-slate-300'}"></i>`
+            ).join('');
+
+            document.getElementById('detail-rating-bars').innerHTML = [5,4,3,2,1].map(star => {
+                const count = list.filter(r => Number(r.rating) === star).length;
+                const pct = list.length ? Math.round((count / list.length) * 100) : 0;
+                return `
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <span class="w-3 text-slate-600">${star}</span>
+                        <i class="fa-solid fa-star text-amber-400 text-[10px]"></i>
+                        <div class="flex-1 h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                        </div>
+                        <span class="w-7 text-end text-slate-400">${pct}%</span>
+                    </div>
+                `;
+            }).join('');
+
+            const container = document.getElementById('detail-reviews-list');
+            if (!list.length) {
+                container.innerHTML = `<div class="text-center py-6 bg-slate-50 border border-dashed border-slate-200 rounded-2xl text-slate-400 text-xs">${i18n[currentLang].noReviews}</div>`;
+                return;
+            }
+            container.innerHTML = list.map(r => `
+                <div class="bg-slate-50/80 border border-slate-200/70 rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-xs font-black">${esc((r.author||'؟').charAt(0))}</div>
+                            <span class="text-xs sm:text-sm font-bold text-slate-800">${esc(r.author || i18n[currentLang].visitor)}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="flex gap-0.5">${[1,2,3,4,5].map(s=>`<i class="fa-solid fa-star text-[10px] ${s<=r.rating?'text-amber-400':'text-slate-200'}"></i>`).join('')}</span>
+                            <span class="text-[10px] text-slate-400">${new Date(r.createdAt||Date.now()).toLocaleDateString(currentLang==='ar'?'ar-EG':'en-US')}</span>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 ps-9 leading-relaxed">${esc(r.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitReview(e) {
+            e.preventDefault();
+            if (!activeGameId) return;
+            const author = document.getElementById('review-author').value.trim() || i18n[currentLang].visitor;
+            const text = document.getElementById('review-text').value.trim();
+            if (!text) return;
+
+            const rev = { id: 'rev-' + Date.now(), gameId: activeGameId, author, rating: selectedReviewStars, text, createdAt: Date.now() };
+            if (window.cloudAPI && window.cloudAPI.isLive) {
+                window.cloudAPI.addReview(rev);
+            } else {
+                reviews.unshift(rev);
+                saveLocal();
+                renderDetailReviews(activeGameId);
+                renderAll();
+            }
+            document.getElementById('review-form').reset();
+            selectedReviewStars = 5;
+            renderStarPicker();
+            showToast(i18n[currentLang].toastReview, 'success');
+        }
+
+        // ============================================================
+        // 10. Developer Dashboard
+        // ============================================================
+        function renderDashboardStats() {
+            const totalDownloads = games.reduce((s, g) => s + Number(g.downloads || 0), 0);
+            const avg = reviews.length ? (reviews.reduce((s, r) => s + Number(r.rating || 5), 0) / reviews.length) : 5.0;
+            document.getElementById('dash-stat-games').textContent = games.length;
+            document.getElementById('dash-stat-downloads').textContent = fmtNum(totalDownloads);
+            document.getElementById('dash-stat-avg').textContent = avg.toFixed(1);
+            document.getElementById('dash-stat-reviews').textContent = reviews.length;
+        }
+
+        function renderPickers() {
+            document.getElementById('emoji-picker').innerHTML = EMOJIS.map(em =>
+                `<button type="button" onclick="selectedEmoji='${em}';renderPickers()" class="w-9 h-9 rounded-xl border text-lg flex items-center justify-center transition-all ${selectedEmoji===em?'bg-indigo-50 border-indigo-500 scale-110':'bg-slate-50 border-slate-200'}">${em}</button>`
+            ).join('');
+            document.getElementById('gradient-picker').innerHTML = GRADIENTS.map(gr =>
+                `<button type="button" onclick="selectedGradient='${gr}';renderPickers()" class="w-9 h-9 rounded-xl bg-gradient-to-br ${gr} transition-all ${selectedGradient===gr?'ring-4 ring-indigo-200 scale-110':'opacity-80'}"></button>`
+            ).join('');
+        }
+
+        function openDashboardModal() {
+            renderDashboardStats();
+            renderDashGamesList();
+            switchDashTab('manage');
+            document.getElementById('dashboard-modal').classList.remove('hidden');
+            document.getElementById('dashboard-modal').classList.add('flex');
+        }
+        function closeDashboardModal() {
+            document.getElementById('dashboard-modal').classList.add('hidden');
+            document.getElementById('dashboard-modal').classList.remove('flex');
+        }
+
+        function switchDashTab(tab) {
+            const m = document.getElementById('dash-tab-manage');
+            const f = document.getElementById('game-form');
+            const bm = document.getElementById('tab-btn-manage');
+            const bf = document.getElementById('tab-btn-form');
+            if (tab === 'manage') {
+                m.classList.remove('hidden'); f.classList.add('hidden');
+                bm.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white';
+                bf.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+                document.getElementById('game-form').reset();
+                document.getElementById('edit-id').value = '';
+                document.getElementById('tab-form-label').textContent = i18n[currentLang].tabAdd;
+                document.getElementById('save-btn-text').textContent = i18n[currentLang].savePublish;
+            } else {
+                m.classList.add('hidden'); f.classList.remove('hidden');
+                bf.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white';
+                bm.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200';
+            }
+        }
+
+        function renderDashGamesList() {
+            document.getElementById('dash-tab-manage').innerHTML = games.map(g => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${g.gradient||GRADIENTS[0]} text-white text-2xl flex items-center justify-center shrink-0">${esc(g.emoji||'🎮')}</div>
+                        <div class="min-w-0">
+                            <div class="font-black text-slate-900 text-sm truncate">${esc(getGameTitle(g))}</div>
+                            <div class="text-xs text-slate-500 flex items-center gap-2.5">
+                                <span>${esc(g.version||'v1.0')}</span>
+                                <span>${g.sizeMB||0} MB</span>
+                                <span><i class="fa-solid fa-download text-emerald-500"></i> ${fmtNum(g.downloads)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="editGame('${g.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-indigo-600 text-xs font-bold hover:border-indigo-400"><i class="fa-solid fa-pen me-1"></i>تعديل</button>
+                        <button onclick="deleteGame('${g.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100"><i class="fa-solid fa-trash me-1"></i>حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function editGame(id) {
+            const g = games.find(x => x.id === id);
+            if (!g) return;
+            switchDashTab('form');
+            document.getElementById('edit-id').value = g.id;
+            document.getElementById('f-name-ar').value = g.nameAr || '';
+            document.getElementById('f-name-en').value = g.nameEn || '';
+            document.getElementById('f-category').value = g.category || 'puzzle';
+            document.getElementById('f-version').value = g.version || 'v1.0';
+            document.getElementById('f-size').value = g.sizeMB || 18;
+            document.getElementById('f-desc').value = g.desc || '';
+            document.getElementById('f-apk-url').value = g.apkUrl || '';
+            document.getElementById('f-web-url').value = g.webUrl || '';
+            selectedEmoji = g.emoji || EMOJIS[0];
+            selectedGradient = g.gradient || GRADIENTS[0];
+            renderPickers();
+            const plats = g.platforms || ['APK', 'Web'];
+            document.querySelectorAll('input[name="plat"]').forEach(cb => cb.checked = plats.includes(cb.value));
+            document.getElementById('tab-form-label').textContent = i18n[currentLang].tabEdit;
+            document.getElementById('save-btn-text').textContent = i18n[currentLang].saveEdit;
+        }
+
+        function saveGame(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const platforms = Array.from(document.querySelectorAll('input[name="plat"]:checked')).map(cb => cb.value);
+            if (!platforms.length) platforms.push('Web');
+
+            const data = {
+                nameAr: document.getElementById('f-name-ar').value.trim(),
+                nameEn: document.getElementById('f-name-en').value.trim(),
+                category: document.getElementById('f-category').value,
+                version: document.getElementById('f-version').value.trim(),
+                sizeMB: parseFloat(document.getElementById('f-size').value) || 10,
+                desc: document.getElementById('f-desc').value.trim(),
+                apkUrl: document.getElementById('f-apk-url').value.trim(),
+                webUrl: document.getElementById('f-web-url').value.trim(),
+                platforms,
+                emoji: selectedEmoji,
+                gradient: selectedGradient
+            };
+
+            if (editId) {
+                const idx = games.findIndex(g => g.id === editId);
+                if (idx !== -1) {
+                    games[idx] = { ...games[idx], ...data };
+                    syncGameUpdate(editId, data);
+                }
+                showToast(i18n[currentLang].toastUpdated, 'success');
+            } else {
+                const ng = { id: 'game-' + Date.now(), ...data, downloads: 0, views: 1, createdAt: Date.now() };
+                if (window.cloudAPI && window.cloudAPI.isLive) window.cloudAPI.addGame(ng);
+                else { games.unshift(ng); saveLocal(); renderAll(); }
+                showToast(i18n[currentLang].toastSaved, 'success');
+            }
+            renderDashGamesList();
+            switchDashTab('manage');
+        }
+
+        function deleteGame(id) {
+            if (window.cloudAPI && window.cloudAPI.isLive) window.cloudAPI.deleteGame(id);
+            else { games = games.filter(g => g.id !== id); saveLocal(); renderAll(); }
+            renderDashGamesList();
+            showToast(i18n[currentLang].toastDeleted, 'info');
+        }
+
+        function syncGameUpdate(id, data) {
+            if (window.cloudAPI && window.cloudAPI.isLive) window.cloudAPI.updateGame(id, data);
+            else { saveLocal(); renderAll(); }
+        }
+
+        function openDeployModal() {
+            document.getElementById('deploy-modal').classList.remove('hidden');
+            document.getElementById('deploy-modal').classList.add('flex');
+        }
+        function closeDeployModal() {
+            document.getElementById('deploy-modal').classList.add('hidden');
+            document.getElementById('deploy-modal').classList.remove('flex');
+        }
+
+        function showToast(msg, type = 'success', duration = 2600) {
+            const c = document.getElementById('toast-container');
+            const bg = type === 'success' ? 'bg-emerald-600' : 'bg-slate-800';
+            const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-info';
+            const el = document.createElement('div');
+            el.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 text-xs sm:text-sm font-bold transition-all duration-300 translate-y-2 opacity-0`;
+            el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(msg)}</span>`;
+            c.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => { el.classList.add('translate-y-2', 'opacity-0'); setTimeout(() => el.remove(), 300); }, duration);
+        }
+
+        ['detail-modal', 'dashboard-modal', 'deploy-modal'].forEach(id => {
+            document.getElementById(id).addEventListener('click', e => {
+                if (e.target.id === id) {
+                    if (id === 'detail-modal') closeDetailModal();
+                    if (id === 'dashboard-modal') closeDashboardModal();
+                    if (id === 'deploy-modal') closeDeployModal();
+                }
+            });
+        });
+    </script>
+
+    <!-- ============================================================ -->
+    <!-- 11. Firebase Firestore Sync (Paste your config to go live!)  -->
+    <!-- ============================================================ -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Paste your own Firebase config object here when self-hosting on Netlify / GitHub Pages:
+        const MANUAL_FIREBASE_CONFIG = null;
+
+        async function initCloud() {
+            try {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : 'mygamestore-v2';
+                const rawConfig = typeof __firebase_config !== 'undefined' ? __firebase_config : (MANUAL_FIREBASE_CONFIG ? JSON.stringify(MANUAL_FIREBASE_CONFIG) : null);
+                if (!rawConfig) { updateCloudBadge(false); return; }
+
+                const app = initializeApp(JSON.parse(rawConfig));
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                if (!auth.currentUser) { updateCloudBadge(false); return; }
+
+                const gamesCol = collection(db, 'artifacts', appId, 'public', 'data', 'games');
+                const reviewsCol = collection(db, 'artifacts', appId, 'public', 'data', 'reviews');
+
+                window.cloudAPI = {
+                    isLive: true,
+                    async addGame(g) { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'games', g.id), g); },
+                    async updateGame(id, d) { await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'games', id), d); },
+                    async deleteGame(id) { await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'games', id)); },
+                    async addReview(r) { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'reviews', r.id), r); }
+                };
+                updateCloudBadge(true);
+
+                onSnapshot(gamesCol, snap => {
+                    const list = []; snap.forEach(d => list.push(d.data()));
+                    if (!list.length) SEED_GAMES.forEach(g => window.cloudAPI.addGame(g));
+                    else { games = list; saveLocal(); renderAll(); if (!document.getElementById('dashboard-modal').classList.contains('hidden')) renderDashGamesList(); }
+                }, () => updateCloudBadge(false));
+
+                onSnapshot(reviewsCol, snap => {
+                    const list = []; snap.forEach(d => list.push(d.data()));
+                    if (!list.length) SEED_REVIEWS.forEach(r => window.cloudAPI.addReview(r));
+                    else { reviews = list; saveLocal(); renderAll(); if (activeGameId) renderDetailReviews(activeGameId); }
+                }, () => updateCloudBadge(false));
+            } catch (err) {
+                console.warn('Cloud fallback:', err);
+                updateCloudBadge(false);
+            }
+        }
+        initCloud();
+    </script>
+</body>
+</html>
