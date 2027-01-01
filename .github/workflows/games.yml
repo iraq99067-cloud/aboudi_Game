@@ -19,17 +19,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get repository
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Install tools
+      - name: Install Android tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y aapt python3
+          sudo apt-get install -y aapt apktool python3 unzip
 
-      - name: Build catalog
+      - name: Build game catalog
         run: |
           mkdir -p scripts icons
           python3 scripts/build_catalog.py
