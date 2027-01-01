@@ -3,124 +3,111 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090d18">
-<title>ABOUDI GAMES | متجر الألعاب</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d19">
+<title>ABOUDI GAMES</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif}
-header{padding:28px 18px;text-align:center;background:linear-gradient(135deg,#172554,#111827)}
+body{margin:0;background:#080d19;color:#fff;font-family:Arial,sans-serif}
+header{padding:35px 15px;text-align:center;background:linear-gradient(135deg,#172554,#0f172a)}
 .logo{font-size:30px;font-weight:bold;color:#60a5fa}
 header p{color:#cbd5e1}
-main{max-width:1000px;margin:auto;padding:20px}
-.stats{display:flex;justify-content:center;gap:12px;margin:20px 0}
-.stat{background:#151e30;padding:14px 25px;border-radius:12px;text-align:center}
-.stat strong{display:block;font-size:23px;color:#60a5fa}
-input{width:100%;padding:15px;border:1px solid #334155;border-radius:12px;background:#111827;color:white;font-size:16px;margin:10px 0 20px}
-h2{font-size:21px}
+main{max-width:1100px;margin:auto;padding:20px}
+.stats{display:flex;gap:12px;justify-content:center;margin:20px}
+.stat{background:#172033;padding:14px 25px;border-radius:13px;text-align:center}
+.stat strong{display:block;color:#60a5fa;font-size:24px}
+input{width:100%;padding:16px;border:1px solid #334155;border-radius:12px;background:#111827;color:white;font-size:16px}
+h2{margin-top:30px}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:15px}
-.game{background:#151e30;border:1px solid #26344c;border-radius:16px;padding:13px;text-align:center}
-.game img{width:90px;height:90px;object-fit:contain;border-radius:18px;background:#202c42}
+.game{background:#151e30;border:1px solid #29364d;border-radius:17px;padding:15px;text-align:center}
+.game img{width:100px;height:100px;object-fit:contain;border-radius:20px;background:#202c42}
 .game h3{font-size:16px;overflow-wrap:anywhere}
-.game p{font-size:12px;color:#94a3b8}
-.download{display:block;background:#2563eb;color:white;text-decoration:none;padding:11px;border-radius:9px;margin-top:12px;font-weight:bold}
-.empty{text-align:center;color:#94a3b8;padding:35px}
+.game p{color:#94a3b8;font-size:13px}
+.download{display:block;background:#2563eb;color:white;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:12px}
+.empty{text-align:center;padding:40px;color:#94a3b8}
 footer{text-align:center;padding:30px;color:#64748b}
-button{background:#2563eb;color:white;border:0;padding:12px 18px;border-radius:10px}
 </style>
 </head>
 <body>
 <header>
 <div class="logo">🎮 ABOUDI GAMES</div>
-<p>عالم الألعاب بين يديك</p>
+<p>اكتشف أفضل ألعاب Android في مكان واحد</p>
 </header>
-
 <main>
 <div class="stats">
 <div class="stat"><strong id="count">0</strong>الألعاب</div>
-<div class="stat"><strong id="apkCount">0</strong>ألعاب Android</div>
 </div>
-
 <input id="search" placeholder="ابحث عن لعبة..." oninput="render()">
-
 <h2>🔥 مكتبة الألعاب</h2>
-<div id="games" class="games">
+<div class="games" id="games">
 <div class="empty">جارٍ تحميل الألعاب...</div>
 </div>
 </main>
-
 <footer>ABOUDI GAMES © 2027</footer>
-
 <script>
 let allGames=[];
 
 async function loadGames(){
-const container=document.getElementById("games");
-container.innerHTML='<div class="empty">جارٍ تحميل الألعاب...</div>';
-
+const box=document.getElementById("games");
 try{
 const response=await fetch("./games.json?v="+Date.now());
-if(!response.ok) throw new Error("تعذر قراءة games.json");
-
+if(!response.ok) throw new Error("games.json not found");
 const data=await response.json();
-if(!Array.isArray(data)) throw new Error("تنسيق قائمة الألعاب غير صحيح");
-
+if(!Array.isArray(data)) throw new Error("Invalid catalog");
 allGames=data;
 render();
-
-}catch(error){
-container.innerHTML='<div class="empty">تعذر تحميل الألعاب. تأكد من وجود ملف games.json ثم أعد المحاولة.</div>';
+}catch(e){
+box.innerHTML='<div class="empty">تعذر تحميل الألعاب. حاول تحديث الصفحة لاحقاً.</div>';
 }
 }
 
 function render(){
-const term=document.getElementById("search").value.trim().toLowerCase();
-const filtered=allGames.filter(g=>
-String(g.name||"").toLowerCase().includes(term)||
-String(g.apk||"").toLowerCase().includes(term)
+const q=document.getElementById("search").value.trim().toLowerCase();
+const list=allGames.filter(g=>
+String(g.name||"").toLowerCase().includes(q)
 );
+document.getElementById("count").textContent=list.length;
+const box=document.getElementById("games");
+box.innerHTML="";
 
-document.getElementById("count").textContent=filtered.length;
-document.getElementById("apkCount").textContent=filtered.filter(g=>g.apk).length;
-
-const container=document.getElementById("games");
-container.innerHTML="";
-
-if(!filtered.length){
-container.innerHTML='<div class="empty">لا توجد ألعاب مطابقة للبحث.</div>';
+if(!list.length){
+box.innerHTML='<div class="empty">لا توجد ألعاب حالياً.</div>';
 return;
 }
 
-filtered.forEach(game=>{
-const card=document.createElement("article");
+list.forEach(g=>{
+const card=document.createElement("div");
 card.className="game";
 
 const img=document.createElement("img");
-img.alt="أيقونة "+(game.name||"لعبة");
-img.src=game.icon||"";
-img.onerror=()=>{img.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100%" height="100%" rx="18" fill="#26344c"/><text x="50%" y="57%" font-size="48" text-anchor="middle">🎮</text></svg>');};
+img.alt="أيقونة "+(g.name||"اللعبة");
+img.src=g.icon||"";
+img.onerror=()=>{
+img.onerror=null;
+img.src="data:image/svg+xml,"+encodeURIComponent(
+'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><rect width="100" height="100" rx="18" fill="#26344c"/><text x="50" y="65" font-size="48" text-anchor="middle">🎮</text></svg>'
+);
+};
 
 const title=document.createElement("h3");
-title.textContent=game.name||"لعبة بدون اسم";
+title.textContent=g.name||"لعبة Android";
 
 const version=document.createElement("p");
-version.textContent=game.version?"الإصدار: "+game.version:"لعبة Android";
+version.textContent=g.version?"الإصدار "+g.version:"Android";
 
 const link=document.createElement("a");
 link.className="download";
 link.textContent="⬇ تحميل اللعبة";
-link.href=game.apk||"#";
-link.download="";
-if(!game.apk){
-link.textContent="رابط التحميل غير متوفر";
+link.href=g.apk||"#";
+if(!g.apk){
+link.textContent="التحميل غير متوفر";
 link.removeAttribute("href");
 }
 
 card.append(img,title,version,link);
-container.appendChild(card);
+box.appendChild(card);
 });
 }
-
 loadGames();
 </script>
 </body>
