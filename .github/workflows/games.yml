@@ -1,0 +1,40 @@
+name: Build Game Catalog
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '*.apk'
+      - 'scripts/**'
+      - '.github/workflows/games.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aapt python3
+
+      - name: Build catalog
+        run: |
+          mkdir -p scripts icons
+          python3 scripts/build_catalog.py
+
+      - name: Save catalog
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add games.json icons/
+          git diff --cached --quiet || git commit -m "Update game catalog"
+          git push
