@@ -1,3 +1,4 @@
+
 name: Build Game Catalog
 
 on:
@@ -20,6 +21,8 @@ jobs:
     steps:
       - name: Get repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install tools
         run: |
@@ -31,7 +34,7 @@ jobs:
           mkdir -p scripts icons
           python3 scripts/build_catalog.py
 
-      -       - name: Save catalog
+      - name: Save catalog
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
