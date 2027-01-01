@@ -4,13 +4,13 @@
     "package": "com.htmltoapk.infinitymind",
     "version": "1.0",
     "apk": "game1.apk",
-    "icon": ""
+    "icon": "icons/game1.png"
   },
   {
     "name": "العبقري",
     "package": "com.htmltoapk.app",
     "version": "1.0",
     "apk": "العبقري_1.apk",
-    "icon": ""
+    "icon": "icons/العبقري_1.png"
   }
 ]
