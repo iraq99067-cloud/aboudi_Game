@@ -1,14 +1,1315 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ABOUDI GAMES</title>
-<style>*{box-sizing:border-box}body{margin:0;background:#101322;color:#f3f4ff;font-family:Tahoma,Arial,sans-serif}header{padding:20px;text-align:center;background:#1c2238;color:#d6c8ff;font-size:24px;font-weight:bold;letter-spacing:2px}main{max-width:1050px;margin:auto;padding:16px}.hero{padding:20px;border-radius:18px;background:linear-gradient(120deg,#30235b,#1b4054);margin-bottom:16px}h1{font-size:24px;margin:0 0 8px}p{margin:5px 0;color:#c9cce0;line-height:1.6}input{width:100%;padding:13px;border:1px solid #414963;border-radius:12px;background:#1b2033;color:white;font-size:16px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.card{background:#1b2033;border:1px solid #343c55;border-radius:17px;padding:13px;text-align:center;overflow:hidden}.icon{width:90px;height:90px;object-fit:contain;border-radius:18px;background:#292e44;display:grid;place-items:center;margin:0 auto 12px;font-size:38px}.name{font-weight:bold;overflow-wrap:anywhere;margin:8px 0}.download{display:block;background:#7655d9;color:white;text-decoration:none;padding:10px;border-radius:10px;margin-top:10px}.status{font-size:13px;color:#b8bfd5;text-align:center;padding:10px}.retry{background:#343c55;color:white;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}@media(max-width:400px){main{padding:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.card{padding:9px}.icon{width:72px;height:72px}}</style></head><body><header>ABOUDI GAMES</header><main><section class="hero"><h1>مكتبة الألعاب</h1><p>اختر لعبتك وحمّلها من المكتبة.</p></section><input id="search" placeholder="ابحث عن لعبة…" aria-label="البحث عن لعبة"><div id="status" class="status">جاري تحميل الألعاب…</div><div id="games" class="grid"></div></main>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script><script>
-const owner='iraq99067-cloud',repo='aboudi_Game';
-const api=`https://api.github.com/repos/${owner}/${repo}/contents/`;
-const status=document.getElementById('status'),grid=document.getElementById('games');
-let cards=[];
-document.getElementById('search').oninput=e=>{const q=e.target.value.trim().toLowerCase();cards.forEach(c=>c.hidden=!c.dataset.name.includes(q));};
-function iconScore(f){let s=0,n=f.name.toLowerCase();if(!/\.(png|webp|jpe?g)$/i.test(n))return -1000;if(/\.9\.png$/.test(n))return -1000;if(/launcher|app.?icon|ic.?icon/.test(n))s+=100;if(/mipmap/.test(n))s+=40;if(/icon/.test(n))s+=30;if(/xxxhdpi/.test(n))s+=35;else if(/xxhdpi/.test(n))s+=30;else if(/xhdpi/.test(n))s+=20;else if(/hdpi/.test(n))s+=10;if(/background|foreground|notification|splash|banner|abc_|design_|google|facebook|logo/.test(n))s-=90;return s;}
-async function getIcon(url,img){if(!window.JSZip)return;try{const r=await fetch(url);if(!r.ok)throw Error('fetch');const zip=await JSZip.loadAsync(await r.arrayBuffer());const candidates=Object.values(zip.files).filter(f=>!f.dir).map(f=>({f,s:iconScore(f)})).filter(x=>x.s>=40).sort((a,b)=>b.s-a.s);for(const {f} of candidates.slice(0,12)){try{const blob=await f.async('blob');const u=URL.createObjectURL(blob);const test=new Image();await new Promise((resolve,reject)=>{test.onload=resolve;test.onerror=reject;test.src=u});img.replaceChildren();test.style.cssText='width:100%;height:100%;object-fit:contain;border-radius:18px';img.appendChild(test);return;}catch(e){}}}catch(e){console.warn('Icon extraction failed',e)}}
-function addGame(file){const name=file.name.replace(/\.apk$/i,'').replace(/[_-]+/g,' ');const card=document.createElement('article');card.className='card';card.dataset.name=name.toLowerCase();const icon=document.createElement('div');icon.className='icon';icon.textContent='🎮';const title=document.createElement('div');title.className='name';title.textContent=name;const a=document.createElement('a');a.className='download';a.textContent='تحميل اللعبة';a.href=file.download_url||file.path;a.setAttribute('download','');card.append(icon,title,a);grid.appendChild(card);cards.push(card);getIcon(a.href,icon);}
-async function load(){try{const r=await fetch(api);if(!r.ok)throw Error('GitHub API '+r.status);const files=await r.json();if(!Array.isArray(files))throw Error('Invalid repository');const games=files.filter(f=>f.type==='file'&&/\.apk$/i.test(f.name));games.forEach(addGame);status.textContent=games.length?`عدد الألعاب: ${games.length}`:'لا توجد ألعاب APK في المجلد الرئيسي.';}catch(e){status.textContent='تعذر تحميل قائمة الألعاب. ';const b=document.createElement('button');b.className='retry';b.textContent='إعادة المحاولة';b.onclick=()=>location.reload();status.appendChild(b);}}
-load();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>متجر ألعابي | MyGameStore — يكتشف الألعاب تلقائياً من المستودع</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-soft: #111827;
+      --card: #151f33;
+      --card-hover: #1b2842;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --purple: #8b5cf6;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+      --radius: 18px;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(59,130,246,0.16), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(139,92,246,0.15), transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(16,185,129,0.10), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      background: rgba(11, 17, 32, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 20px rgba(59,130,246,0.35);
+    }
+    .brand-text h1 { font-size: 1.15rem; font-weight: 900; line-height: 1.2; }
+    .brand-text span { font-size: 0.72rem; color: var(--muted); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { background: rgba(255,255,255,0.11); transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: #052e16; }
+    .btn-accent:hover { background: var(--accent-hover); color: #fff; }
+    .btn-sm { padding: 6px 12px; font-size: 0.8rem; border-radius: 10px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .status-pill.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 24px;
+      align-items: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .hero h2 { font-size: clamp(1.55rem, 3vw, 2.3rem); font-weight: 900; line-height: 1.25; margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 0.96rem; margin-bottom: 18px; max-width: 600px; }
+    .hero-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-card .num { font-size: 1.65rem; font-weight: 900; color: #fff; line-height: 1.2; }
+    .stat-card .lbl { font-size: 0.78rem; color: var(--muted); }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 12px 16px 12px 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--primary); }
+    .search-box .ico {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip:hover { color: var(--text); background: var(--card-hover); }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Repo Banner */
+    .repo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(21, 31, 51, 0.85);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      font-size: 0.84rem;
+    }
+    .repo-bar code {
+      background: rgba(255,255,255,0.08);
+      padding: 2px 8px;
+      border-radius: 6px;
+      color: #93c5fd;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Games Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 18px;
+    }
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(59, 130, 246, 0.55);
+      background: var(--card-hover);
+    }
+    .card-cover {
+      position: relative;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e3a8a, #312e81);
+      overflow: hidden;
+    }
+    .card-cover img.icon-img {
+      width: 92px;
+      height: 92px;
+      object-fit: cover;
+      border-radius: 22px;
+      box-shadow: 0 12px 26px rgba(0,0,0,0.45);
+      border: 2px solid rgba(255,255,255,0.22);
+      background: #0f172a;
+    }
+    .card-cover .emoji-icon {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 46px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 2px solid rgba(255,255,255,0.18);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.35);
+    }
+    .type-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      text-transform: uppercase;
+    }
+    .type-badge.apk { background: rgba(16, 185, 129, 0.92); color: #052e16; }
+    .type-badge.html { background: rgba(59, 130, 246, 0.92); color: #fff; }
+    .type-badge.zip { background: rgba(245, 158, 11, 0.92); color: #1e1b02; }
+    .source-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.78);
+      color: #cbd5e1;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .card-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .card-title { font-size: 1.05rem; font-weight: 800; line-height: 1.3; word-break: break-word; }
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.82rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Empty / Loading */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 50px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 { font-size: 1.2rem; font-weight: 800; }
+    .close-btn {
+      width: 34px; height: 34px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+      color: var(--text); cursor: pointer; font-size: 1.1rem;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-group label { font-size: 0.82rem; font-weight: 700; color: #cbd5e1; }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+      direction: ltr;
+      text-align: left;
+    }
+    .form-group input.rtl-input, .form-group textarea.rtl-input {
+      direction: rtl;
+      text-align: right;
+    }
+    .code-snippet {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #a5f3fc;
+      direction: ltr;
+      text-align: left;
+      overflow-x: auto;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    /* Details Modal */
+    .detail-hero {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .detail-icon {
+      width: 84px; height: 84px; border-radius: 20px; object-fit: cover;
+      border: 2px solid rgba(255,255,255,0.2); background: var(--card);
+      display: grid; place-items: center; font-size: 42px; flex-shrink: 0;
+    }
+    .detail-info { flex: 1; min-width: 200px; }
+    .detail-info h4 { font-size: 1.3rem; font-weight: 900; }
+    .detail-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 0.78rem; color: var(--muted); }
+    .stars { color: var(--amber); letter-spacing: 2px; font-size: 1.1rem; }
+    .star-input button {
+      background: none; border: none; font-size: 1.4rem; cursor: pointer;
+      color: #475569; transition: color 0.15s;
+    }
+    .star-input button.on { color: var(--amber); }
+    .review-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .review-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .review-head { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; color: #cbd5e1; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid var(--primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      z-index: 200;
+      opacity: 0;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 20px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding: 22px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .nav-inner { padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <div class="brand-logo">🎮</div>
+        <div class="brand-text">
+          <h1 id="storeTitle">متجر ألعابي</h1>
+          <span id="storeSubtitle">اكتشاف تلقائي من مستودع GitHub</span>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <div class="status-pill warn" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">وضع المعاينة</span>
+        </div>
+        <button class="btn btn-sm" id="rescanBtn" onclick="scanRepository(true)">🔄 تحديث المستودع</button>
+        <button class="btn btn-primary btn-sm" onclick="openSettings()">⚙️ ربط المستودع</button>
+        <button class="btn btn-sm" onclick="openGuide()">📖 طريقة النشر</button>
+        <button class="btn btn-sm" id="langBtn" onclick="toggleLang()">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="hero-badge" id="heroBadge">⚡ متجر ألعاب ذكي متصل بالمستودع</div>
+        <h2 id="heroTitle">ارفع ألعابك وأيقوناتها في المستودع، وسيتولى المتجر الباقي تلقائياً!</h2>
+        <p id="heroDesc">
+          يكتشف هذا المتجر ملفات الألعاب (APK / HTML / ZIP) وإصدارات GitHub Releases وصور الأيقونات المطابقة لها (PNG / JPG / WEBP / SVG) تلقائياً ويعرضها للزوار جاهزة للتحميل والتشغيل الفوري.
+        </p>
+        <div class="hero-buttons">
+          <button class="btn btn-accent" onclick="openSettings()">🔗 اربط مستودع GitHub الآن</button>
+          <button class="btn" onclick="openGuide()">📁 تنظيم الملفات والأيقونات</button>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-card">
+          <div class="num" id="statGames">0</div>
+          <div class="lbl" id="lblGames">إجمالي الألعاب</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statApk">0</div>
+          <div class="lbl" id="lblApk">حزم أندرويد APK</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statWeb">0</div>
+          <div class="lbl" id="lblWeb">ألعاب ويب HTML</div>
+        </div>
+        <div class="stat-card">
+          <div class="num" id="statIcons">0</div>
+          <div class="lbl" id="lblIcons">أيقونات مكتشفة</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Connected Repo Info Bar -->
+    <div class="repo-bar">
+      <div id="repoInfoText">
+        📦 المستودع الحالي: <code id="repoCodeLabel">غير مربوط بعد (يعرض ألعاباً تجريبية)</code>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span style="color:var(--muted); font-size:0.78rem;" id="lastScanLabel">آخر فحص: —</span>
+        <button class="btn btn-sm" onclick="copyStoreLink()">🔗 نسخ رابط المتجر</button>
+      </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="ico">🔍</span>
+        <input type="text" id="searchInput" placeholder="ابحث عن لعبة أو ملف أو امتداد..." oninput="renderGames()" />
+      </div>
+      <div class="filters">
+        <button class="chip active" data-filter="all" onclick="setFilter('all')">الكل</button>
+        <button class="chip" data-filter="apk" onclick="setFilter('apk')">APK أندرويد</button>
+        <button class="chip" data-filter="html" onclick="setFilter('html')">ويب HTML</button>
+        <button class="chip" data-filter="zip" onclick="setFilter('zip')">ZIP مضغوط</button>
+        <button class="chip" data-filter="release" onclick="setFilter('release')">الإصدارات</button>
+      </div>
+    </div>
+
+    <!-- Games Grid -->
+    <section class="grid" id="gamesGrid"></section>
+  </main>
+
+  <footer>
+    <p id="footerText">متجر ألعابي | يكتشف ملفات الألعاب وأيقوناتها تلقائياً عبر GitHub API — جاهز للنشر على GitHub Pages وNetlify</p>
+  </footer>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ ربط مستودع GitHub</h3>
+        <button class="close-btn" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+        أدخل بيانات مستودعك العام (Public Repo) في GitHub ليكتشف المتجر جميع ملفات الألعاب وصور الأيقونات تلقائياً.
+        (ميزة ذكية: إذا رفعت الموقع على <strong>GitHub Pages</strong> فسيكتشف المتجر اسم المستخدم والمستودع تلقائياً!)
+      </p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم المستخدم في GitHub (Owner)</label>
+          <input id="cfgOwner" placeholder="مثال: ahmed-dev" />
+        </div>
+        <div class="form-group">
+          <label>اسم المستودع (Repository)</label>
+          <input id="cfgRepo" placeholder="مثال: my-games-store" />
+        </div>
+        <div class="form-group">
+          <label>الفرع (Branch)</label>
+          <input id="cfgBranch" placeholder="main" value="main" />
+        </div>
+        <div class="form-group">
+          <label>مجلد الألعاب (اتركه فارغاً للجذر)</label>
+          <input id="cfgFolder" placeholder="مثال: games" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>اسم المتجر</label>
+          <input id="cfgTitle" class="rtl-input" placeholder="متجر ألعابي" value="متجر ألعابي" />
+        </div>
+        <div class="form-group">
+          <label>فحص GitHub Releases أيضاً؟</label>
+          <select id="cfgReleases">
+            <option value="true">نعم — اكتشاف ملفات APK في الإصدارات</option>
+            <option value="false">لا — فحص ملفات المستودع فقط</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:8px;">
+        <button class="btn btn-primary" onclick="saveAndScan()">💾 حفظ وفحص المستودع الآن</button>
+        <button class="btn" onclick="copyHardcodedConfig()">📋 نسخ كود الإعداد الدائم للزوار</button>
+      </div>
+      <div class="code-snippet" id="snippetBox" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Game Details & Reviews Modal -->
+  <div class="modal-backdrop" id="detailsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="detailHeaderTitle">تفاصيل اللعبة</h3>
+        <button class="close-btn" onclick="closeModal('detailsModal')">✕</button>
+      </div>
+      <div class="detail-hero">
+        <div id="detailIconWrap"></div>
+        <div class="detail-info">
+          <h4 id="detailName"></h4>
+          <div class="detail-tags" id="detailTags"></div>
+          <div style="margin-top:8px; display:flex; align-items:center; gap:8px;">
+            <span class="stars" id="detailStars">★★★★★</span>
+            <span style="font-size:0.82rem; color:var(--muted);" id="detailRatingText"></span>
+          </div>
+        </div>
+      </div>
+      <p id="detailDesc" style="color:#cbd5e1; font-size:0.9rem; margin-bottom:14px;"></p>
+      <div id="detailActions" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px;"></div>
+
+      <div style="border-top:1px solid var(--border); padding-top:14px;">
+        <h4 style="font-size:1rem; margin-bottom:10px;">⭐ تقييمات ومراجعات الزوار (محلية)</h4>
+        <div class="form-group">
+          <label>اسمك (اختياري)</label>
+          <input id="revName" class="rtl-input" placeholder="لاعب مجهول" />
+        </div>
+        <div class="form-group">
+          <label>اختر التقييم</label>
+          <div class="star-input" id="starInput">
+            <button data-v="1" onclick="setReviewStars(1)">★</button>
+            <button data-v="2" onclick="setReviewStars(2)">★</button>
+            <button data-v="3" onclick="setReviewStars(3)">★</button>
+            <button data-v="4" onclick="setReviewStars(4)">★</button>
+            <button data-v="5" onclick="setReviewStars(5)">★</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>تعليقك</label>
+          <textarea id="revText" class="rtl-input" rows="2" placeholder="اكتب رأيك حول اللعبة..."></textarea>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="submitReview()">إرسال المراجعة</button>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📖 طريقة نشر المتجر وتنظيم الألعاب والأيقونات</h3>
+        <button class="close-btn" onclick="closeModal('guideModal')">✕</button>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:14px; font-size:0.88rem; color:#e2e8f0;">
+        <div>
+          <strong style="color:#60a5fa;">1. كيف تنشر المتجر على الإنترنت مجاناً؟</strong>
+          <ul style="margin:6px 18px 0; color:var(--muted);">
+            <li>أنشئ مستودعاً عاماً (Public) في <strong>GitHub</strong> وارفع هذا الملف باسم <code>index.html</code>.</li>
+            <li>من إعدادات المستودع <strong>Settings → Pages</strong>، اختر الفرع <code>main</code> واضغط <strong>Save</strong>.</li>
+            <li>سيكتشف المتجر مستودعك <strong>تلقائياً</strong> فور فتحه على رابط GitHub Pages!</li>
+            <li>أو ارفعه على <strong>Netlify</strong>، وعدّل قسم <code>DEFAULT_REPO_CONFIG</code> داخل الكود ليظهر للجميع فوراً.</li>
+          </ul>
+        </div>
+        <div>
+          <strong style="color:#34d399;">2. كيف يكتشف المتجر ملفات الألعاب وأيقوناتها تلقائياً؟</strong>
+          <p style="color:var(--muted); margin-top:4px;">ضع ملفاتك داخل مجلد <code>games/</code> (أو في جذر المستودع) بأي من هذه الطرق وسيطابق الموقع الأيقونة مع اللعبة تلقائياً:</p>
+          <div class="code-snippet">my-games-repo/
+├── index.html
+├── games/
+│   ├── space-runner.apk        ← لعبة أندرويد
+│   ├── space-runner.png        ← أيقونة مطابقة بنفس الاسم
+│   ├── puzzle-pro/
+│   │   ├── index.html          ← لعبة ويب داخل مجلد خاص
+│   │   └── icon.png            ← يكتشف icon.png أو logo.png أو cover.jpg
+│   └── adventure.zip           ← ملف لعبة مضغوط
+└── icons/
+    └── adventure.webp          ← يبحث أيضاً داخل مجلد icons/</div>
+        </div>
+        <div>
+          <strong style="color:#fcd34d;">3. ملفات APK الكبيرة (GitHub Releases)</strong>
+          <p style="color:var(--muted); margin-top:4px;">
+            إذا كان حجم ملف الـ <code>.apk</code> كبيراً، ارفعه داخل قسم <strong>Releases</strong> في GitHub. سيكتشفه المتجر تلقائياً مع رقم الإصدار وحجم الملف وعدد التحميلات، ويطابقه مع أي أيقونة تحمل نفس الاسم في المستودع!
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // الإعداد الافتراضي للمستودع — عدّل هذه القيم قبل الرفع إذا كنت تستخدم Netlify
+    // أما على GitHub Pages فسيتم اكتشاف owner و repo تلقائياً!
+    // =========================================================================
+    const DEFAULT_REPO_CONFIG = {
+      title: "متجر ألعابي",
+      owner: "",          // مثال: "your-github-username"
+      repo: "",           // مثال: "my-games-store"
+      branch: "main",
+      folder: "",         // مثال: "games" أو اتركه فارغاً لفحص كامل المستودع
+      includeReleases: true
+    };
+
+    const GAME_EXTS = new Set(["apk", "html", "htm", "zip", "aab", "exe"]);
+    const IMG_EXTS = new Set(["png", "jpg", "jpeg", "webp", "svg", "gif"]);
+    const IGNORE_FILES = new Set(["index.html", "404.html", "readme.md", "license", "manifest.json", "sw.js"]);
+
+    const DEMO_GAMES = [
+      {
+        id: "demo-1",
+        name: "Infinity Mind – عقل اللانهاية",
+        fileName: "infinity-mind-v3.html",
+        type: "html",
+        size: 184320,
+        downloadUrl: "#",
+        playUrl: "#",
+        iconUrl: "",
+        emoji: "🧠",
+        gradient: "linear-gradient(135deg, #1d4ed8, #7c3aed)",
+        source: "معاينة",
+        version: "v3.0",
+        downloads: 1240,
+        desc: "لعبة ألغاز واستراتيجية ذكية ثنائية اللغة (مثال توضيحي — اربط مستودعك لعرض ألعابك الحقيقية)."
+      },
+      {
+        id: "demo-2",
+        name: "Desert Drift Pro",
+        fileName: "desert-drift.apk",
+        type: "apk",
+        size: 28521267,
+        downloadUrl: "#",
+        playUrl: "",
+        iconUrl: "",
+        emoji: "🏎️",
+        gradient: "linear-gradient(135deg, #047857, #0ea5e9)",
+        source: "معاينة",
+        version: "v1.4",
+        downloads: 860,
+        desc: "ملف APK تجريبي لأندرويد جاهز للتحميل والتثبيت المباشر على الهاتف."
+      },
+      {
+        id: "demo-3",
+        name: "Sky Pixel Builder",
+        fileName: "sky-pixel-builder.zip",
+        type: "zip",
+        size: 9437184,
+        downloadUrl: "#",
+        playUrl: "",
+        iconUrl: "",
+        emoji: "🧱",
+        gradient: "linear-gradient(135deg, #b45309, #dc2626)",
+        source: "معاينة",
+        version: "v2.0",
+        downloads: 410,
+        desc: "حزمة ملفات لعبة مضغوطة بصيغة ZIP."
+      }
+    ];
+
+    const GRADIENTS = [
+      "linear-gradient(135deg, #1d4ed8, #7c3aed)",
+      "linear-gradient(135deg, #0f766e, #2563eb)",
+      "linear-gradient(135deg, #4338ca, #059669)",
+      "linear-gradient(135deg, #be123c, #6d28d9)",
+      "linear-gradient(135deg, #b45309, #0f766e)"
+    ];
+
+    let state = {
+      lang: "ar",
+      filter: "all",
+      config: loadConfig(),
+      games: [],
+      iconCount: 0,
+      currentGameId: null,
+      reviewStars: 5
+    };
+
+    function autoDetectGitHubPages() {
+      const host = location.hostname || "";
+      if (host.endsWith(".github.io")) {
+        const owner = host.replace(".github.io", "");
+        const parts = location.pathname.split("/").filter(Boolean);
+        const repo = parts.length > 0 ? parts[0] : `${owner}.github.io`;
+        return { owner, repo };
+      }
+      return null;
+    }
+
+    function loadConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("mg_repo_cfg") || "null");
+        if (saved && (saved.owner || saved.repo)) return { ...DEFAULT_REPO_CONFIG, ...saved };
+      } catch {}
+      if (DEFAULT_REPO_CONFIG.owner && DEFAULT_REPO_CONFIG.repo) return { ...DEFAULT_REPO_CONFIG };
+      const detected = autoDetectGitHubPages();
+      if (detected) return { ...DEFAULT_REPO_CONFIG, ...detected };
+      return { ...DEFAULT_REPO_CONFIG };
+    }
+
+    function normalizeBase(name) {
+      return name
+        .toLowerCase()
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[-_]?v?\d+(\.\d+)*$/i, "")
+        .replace(/[^a-z0-9\u0600-\u06ff]+/g, "");
+    }
+
+    function cleanDisplayName(fileName) {
+      return fileName
+        .replace(/\.[^/.]+$/, "")
+        .replace(/[-_]+/g, " ")
+        .replace(/\b\w/g, c => c.toUpperCase())
+        .trim();
+    }
+
+    function getExt(path) {
+      const idx = path.lastIndexOf(".");
+      return idx === -1 ? "" : path.slice(idx + 1).toLowerCase();
+    }
+
+    function formatSize(bytes) {
+      if (!bytes || bytes <= 0) return "—";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      if (bytes < 1073741824) return (bytes / 1048576).toFixed(1) + " MB";
+      return (bytes / 1073741824).toFixed(2) + " GB";
+    }
+
+    function setStatus(ok, text) {
+      const pill = document.getElementById("statusPill");
+      pill.classList.toggle("warn", !ok);
+      document.getElementById("statusText").textContent = text;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function pickEmoji(ext, name) {
+      const n = name.toLowerCase();
+      if (n.includes("car") || n.includes("drift") || n.includes("race")) return "🏎️";
+      if (n.includes("mind") || n.includes("puzzle") || n.includes("chess")) return "🧠";
+      if (n.includes("space") || n.includes("star")) return "🚀";
+      if (n.includes("fish") || n.includes("sea")) return "🎣";
+      if (ext === "apk") return "📱";
+      if (ext === "html" || ext === "htm") return "🕹️";
+      if (ext === "zip") return "📦";
+      return "🎮";
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { headers: { "Accept": "application/vnd.github+json" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function matchIcon(gamePath, baseName, images) {
+      const dir = gamePath.includes("/") ? gamePath.slice(0, gamePath.lastIndexOf("/")) : "";
+      const norm = normalizeBase(baseName);
+
+      // 1) Exact same folder + same base name
+      let found = images.find(img => {
+        const iDir = img.path.includes("/") ? img.path.slice(0, img.path.lastIndexOf("/")) : "";
+        return iDir === dir && normalizeBase(img.name) === norm;
+      });
+      if (found) return found.rawUrl;
+
+      // 2) Same folder with icon / logo / cover name
+      if (dir) {
+        found = images.find(img => {
+          const iDir = img.path.includes("/") ? img.path.slice(0, img.path.lastIndexOf("/")) : "";
+          const iBase = img.name.toLowerCase().replace(/\.[^/.]+$/, "");
+          return iDir === dir && ["icon", "logo", "cover", "thumb", "thumbnail"].includes(iBase);
+        });
+        if (found) return found.rawUrl;
+      }
+
+      // 3) Anywhere in repo (e.g. icons/ folder) with matching base name
+      found = images.find(img => normalizeBase(img.name) === norm);
+      if (found) return found.rawUrl;
+
+      return "";
+    }
+
+    async function scanRepository(notify = false) {
+      const { owner, repo, branch, folder, includeReleases, title } = state.config;
+      document.getElementById("storeTitle").textContent = title || "متجر ألعابي";
+      document.title = (title || "متجر ألعابي") + " | MyGameStore";
+
+      if (!owner || !repo) {
+        state.games = DEMO_GAMES;
+        state.iconCount = 0;
+        document.getElementById("repoCodeLabel").textContent = "غير مربوط بعد (يعرض ألعاباً تجريبية)";
+        setStatus(false, state.lang === "ar" ? "وضع المعاينة" : "Demo Mode");
+        updateStats();
+        renderGames();
+        return;
+      }
+
+      const label = `${owner}/${repo}` + (folder ? `/${folder}` : "");
+      document.getElementById("repoCodeLabel").textContent = label;
+      setStatus(false, state.lang === "ar" ? "جاري الفحص..." : "Scanning...");
+
+      const cleanFolder = (folder || "").replace(/^\/+|\/+$/g, "");
+      const discoveredGames = [];
+      const discoveredImages = [];
+      let usedBranch = branch || "main";
+
+      try {
+        // Fetch entire repository tree in 1 API call (fast & finds nested game folders + icons)
+        let treeData;
+        try {
+          treeData = await fetchJson(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(usedBranch)}?recursive=1`);
+        } catch {
+          usedBranch = usedBranch === "main" ? "master" : "main";
+          treeData = await fetchJson(`https://api.github.com/repos/${owner}/${repo}/git/trees/${encodeURIComponent(usedBranch)}?recursive=1`);
+        }
+
+        const blobs = (treeData.tree || []).filter(item => item.type === "blob");
+
+        for (const item of blobs) {
+          const p = item.path;
+          if (cleanFolder && !p.startsWith(cleanFolder + "/")) continue;
+          const fileName = p.split("/").pop();
+          const lower = fileName.toLowerCase();
+          const ext = getExt(fileName);
+          const rawUrl = `https://raw.githubusercontent.com/${owner}/${repo}/${encodeURIComponent(usedBranch)}/${p.split("/").map(encodeURIComponent).join("/")}`;
+
+          if (IMG_EXTS.has(ext)) {
+            discoveredImages.push({ path: p, name: fileName, rawUrl });
+            continue;
+          }
+
+          // Ignore root index.html (the store itself), allow nested folder/index.html as a web game!
+          const isRootStoreIndex = p.toLowerCase() === "index.html";
+          if (isRootStoreIndex) continue;
+          if (IGNORE_FILES.has(lower) && !p.includes("/")) continue;
+
+          if (GAME_EXTS.has(ext)) {
+            const isNestedIndex = lower === "index.html" && p.includes("/");
+            const folderName = isNestedIndex ? p.split("/").slice(-2, -1)[0] : fileName;
+            const ghPagesUrl = `https://${owner}.github.io/${repo}/${p.split("/").map(encodeURIComponent).join("/")}`;
+
+            discoveredGames.push({
+              id: "repo-" + p,
+              name: cleanDisplayName(folderName),
+              fileName,
+              path: p,
+              baseForIcon: isNestedIndex ? folderName : fileName,
+              type: ext === "htm" ? "html" : ext,
+              size: item.size || 0,
+              downloadUrl: rawUrl,
+              playUrl: (ext === "html" || ext === "htm") ? ghPagesUrl : "",
+              iconUrl: "",
+              emoji: pickEmoji(ext, folderName),
+              gradient: GRADIENTS[discoveredGames.length % GRADIENTS.length],
+              source: "المستودع",
+              version: usedBranch,
+              downloads: null,
+              desc: `تم اكتشاف الملف تلقائياً من المستودع (${p}).`
+            });
+          }
+        }
+
+        // Attach matched icons to repo games
+        for (const g of discoveredGames) {
+          g.iconUrl = matchIcon(g.path, g.baseForIcon, discoveredImages);
+        }
+
+        // Also scan GitHub Releases if enabled
+        if (includeReleases !== false) {
+          try {
+            const releases = await fetchJson(`https://api.github.com/repos/${owner}/${repo}/releases?per_page=30`);
+            for (const rel of releases) {
+              for (const asset of (rel.assets || [])) {
+                const ext = getExt(asset.name);
+                if (!GAME_EXTS.has(ext)) continue;
+                const iconUrl = matchIcon("", asset.name, discoveredImages);
+                discoveredGames.push({
+                  id: "rel-" + asset.id,
+                  name: cleanDisplayName(asset.name),
+                  fileName: asset.name,
+                  path: asset.name,
+                  type: ext === "htm" ? "html" : ext,
+                  size: asset.size || 0,
+                  downloadUrl: asset.browser_download_url,
+                  playUrl: "",
+                  iconUrl,
+                  emoji: pickEmoji(ext, asset.name),
+                  gradient: GRADIENTS[discoveredGames.length % GRADIENTS.length],
+                  source: "إصدار",
+                  version: rel.tag_name || "Release",
+                  downloads: asset.download_count ?? 0,
+                  desc: (rel.body || "").trim().slice(0, 180) || `إصدار رسمي (${rel.tag_name || ""}) جاهز للتحميل المباشر من GitHub Releases.`
+                });
+              }
+            }
+          } catch {}
+        }
+
+        state.games = discoveredGames;
+        state.iconCount = discoveredGames.filter(g => !!g.iconUrl).length;
+        setStatus(true, state.lang === "ar" ? `متصل • ${discoveredGames.length} لعبة` : `Live • ${discoveredGames.length} games`);
+        document.getElementById("lastScanLabel").textContent =
+          (state.lang === "ar" ? "آخر فحص: " : "Last scan: ") + new Date().toLocaleTimeString();
+        if (notify) showToast(`تم اكتشاف ${discoveredGames.length} لعبة و${state.iconCount} أيقونة بنجاح ✅`);
+      } catch (err) {
+        state.games = [];
+        state.iconCount = 0;
+        setStatus(false, state.lang === "ar" ? "تعذر الوصول للمستودع" : "Repo unreachable");
+        if (notify) showToast("تأكد أن المستودع عام (Public) وأن الاسم صحيح.");
+      }
+
+      updateStats();
+      renderGames();
+    }
+
+    function updateStats() {
+      document.getElementById("statGames").textContent = state.games.length;
+      document.getElementById("statApk").textContent = state.games.filter(g => g.type === "apk").length;
+      document.getElementById("statWeb").textContent = state.games.filter(g => g.type === "html").length;
+      document.getElementById("statIcons").textContent = state.iconCount;
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f));
+      renderGames();
+    }
+
+    function getReviews(gameId) {
+      try {
+        const all = JSON.parse(localStorage.getItem("mg_reviews") || "{}");
+        return all[gameId] || [];
+      } catch { return []; }
+    }
+
+    function avgRating(gameId) {
+      const revs = getReviews(gameId);
+      if (!revs.length) return 0;
+      return revs.reduce((s, r) => s + r.stars, 0) / revs.length;
+    }
+
+    function renderGames() {
+      const grid = document.getElementById("gamesGrid");
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+
+      const list = state.games.filter(g => {
+        if (state.filter === "release" && g.source !== "إصدار") return false;
+        if (["apk", "html", "zip"].includes(state.filter) && g.type !== state.filter) return false;
+        if (q && !(g.name.toLowerCase().includes(q) || g.fileName.toLowerCase().includes(q) || g.type.includes(q))) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state">
+          <div style="font-size:2.4rem; margin-bottom:8px;">📂</div>
+          <h3 style="color:#fff; margin-bottom:6px;">لا توجد ألعاب مطابقة للعرض حالياً</h3>
+          <p style="font-size:0.86rem;">ارفع ملفات الألعاب (APK / HTML / ZIP) وصور أيقوناتها في المستودع ثم اضغط <strong>تحديث المستودع</strong>.</p>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(g => {
+        const avg = avgRating(g.id);
+        const revCount = getReviews(g.id).length;
+        const badgeCls = ["apk", "html", "zip"].includes(g.type) ? g.type : "";
+        const iconHtml = g.iconUrl
+          ? `<img class="icon-img" src="${g.iconUrl}" alt="${g.name}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" /><div class="emoji-icon" style="display:none;">${g.emoji}</div>`
+          : `<div class="emoji-icon">${g.emoji}</div>`;
+
+        const actionBtn = g.playUrl
+          ? `<a class="btn btn-primary btn-sm" href="${g.playUrl}" target="_blank" rel="noopener">▶️ تشغيل</a>`
+          : `<a class="btn btn-accent btn-sm" href="${g.downloadUrl}" target="_blank" rel="noopener" download>⬇️ تحميل ${g.type.toUpperCase()}</a>`;
+
+        return `
+          <article class="game-card">
+            <div class="card-cover" style="background:${g.gradient};">
+              <span class="type-badge ${badgeCls}">${g.type}</span>
+              <span class="source-badge">${g.source}</span>
+              ${iconHtml}
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${g.name}</h3>
+              <p class="card-desc">${g.desc}</p>
+              <div class="card-meta">
+                <span>📦 ${formatSize(g.size)}</span>
+                <span>${revCount ? `⭐ ${avg.toFixed(1)} (${revCount})` : `🏷️ ${g.version}`}</span>
+              </div>
+              <div class="card-actions">
+                ${actionBtn}
+                <button class="btn btn-sm" onclick="openDetails('${g.id.replace(/'/g, "\\'")}')">التفاصيل</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openSettings() {
+      document.getElementById("cfgOwner").value = state.config.owner || "";
+      document.getElementById("cfgRepo").value = state.config.repo || "";
+      document.getElementById("cfgBranch").value = state.config.branch || "main";
+      document.getElementById("cfgFolder").value = state.config.folder || "";
+      document.getElementById("cfgTitle").value = state.config.title || "متجر ألعابي";
+      document.getElementById("cfgReleases").value = state.config.includeReleases === false ? "false" : "true";
+      document.getElementById("snippetBox").style.display = "none";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function saveAndScan() {
+      state.config = {
+        title: document.getElementById("cfgTitle").value.trim() || "متجر ألعابي",
+        owner: document.getElementById("cfgOwner").value.trim(),
+        repo: document.getElementById("cfgRepo").value.trim(),
+        branch: document.getElementById("cfgBranch").value.trim() || "main",
+        folder: document.getElementById("cfgFolder").value.trim(),
+        includeReleases: document.getElementById("cfgReleases").value === "true"
+      };
+      localStorage.setItem("mg_repo_cfg", JSON.stringify(state.config));
+      closeModal("settingsModal");
+      scanRepository(true);
+    }
+
+    function copyHardcodedConfig() {
+      const cfg = {
+        title: document.getElementById("cfgTitle").value.trim() || "متجر ألعابي",
+        owner: document.getElementById("cfgOwner").value.trim(),
+        repo: document.getElementById("cfgRepo").value.trim(),
+        branch: document.getElementById("cfgBranch").value.trim() || "main",
+        folder: document.getElementById("cfgFolder").value.trim(),
+        includeReleases: document.getElementById("cfgReleases").value === "true"
+      };
+      const code = `const DEFAULT_REPO_CONFIG = ${JSON.stringify(cfg, null, 2)};`;
+      const box = document.getElementById("snippetBox");
+      box.textContent = code;
+      box.style.display = "block";
+      navigator.clipboard?.writeText(code).catch(() => {});
+      showToast("تم نسخ الإعداد! استبدل به DEFAULT_REPO_CONFIG داخل index.html");
+    }
+
+    function openDetails(id) {
+      const g = state.games.find(x => x.id === id);
+      if (!g) return;
+      state.currentGameId = id;
+      document.getElementById("detailHeaderTitle").textContent = g.name;
+      document.getElementById("detailName").textContent = g.name;
+      document.getElementById("detailDesc").textContent = g.desc;
+      document.getElementById("detailIconWrap").innerHTML = g.iconUrl
+        ? `<img class="detail-icon" src="${g.iconUrl}" alt="${g.name}" />`
+        : `<div class="detail-icon" style="background:${g.gradient};">${g.emoji}</div>`;
+      document.getElementById("detailTags").innerHTML =
+        `<span>النوع: <strong>${g.type.toUpperCase()}</strong></span>` +
+        `<span>الحجم: <strong>${formatSize(g.size)}</strong></span>` +
+        `<span>المصدر: <strong>${g.source}</strong></span>` +
+        (g.downloads !== null ? `<span>التحميلات: <strong>${g.downloads}</strong></span>` : "");
+
+      const actions = [];
+      if (g.playUrl) actions.push(`<a class="btn btn-primary" href="${g.playUrl}" target="_blank" rel="noopener">▶️ تشغيل اللعبة مباشرة</a>`);
+      actions.push(`<a class="btn btn-accent" href="${g.downloadUrl}" target="_blank" rel="noopener" download>⬇️ تحميل الملف (${g.fileName})</a>`);
+      document.getElementById("detailActions").innerHTML = actions.join("");
+
+      setReviewStars(5);
+      renderReviews(id);
+      document.getElementById("detailsModal").classList.add("open");
+    }
+
+    function setReviewStars(v) {
+      state.reviewStars = v;
+      document.querySelectorAll("#starInput button").forEach(b => {
+        b.classList.toggle("on", Number(b.dataset.v) <= v);
+      });
+    }
+
+    function renderReviews(gameId) {
+      const revs = getReviews(gameId);
+      const avg = revs.length ? (revs.reduce((s, r) => s + r.stars, 0) / revs.length) : 0;
+      document.getElementById("detailStars").textContent = revs.length ? "★".repeat(Math.round(avg)) + "☆".repeat(5 - Math.round(avg)) : "☆☆☆☆☆";
+      document.getElementById("detailRatingText").textContent = revs.length ? `${avg.toFixed(1)} من 5 (${revs.length} مراجعة)` : "لا توجد مراجعات بعد";
+      document.getElementById("reviewList").innerHTML = revs.length
+        ? revs.map(r => `<div class="review-item"><div class="review-head"><strong>${r.name}</strong><span>${"★".repeat(r.stars)}</span></div><div style="font-size:0.84rem;">${r.text}</div></div>`).join("")
+        : `<p style="color:var(--muted); font-size:0.82rem; margin-top:8px;">كن أول من يقيّم هذه اللعبة.</p>`;
+    }
+
+    function submitReview() {
+      const id = state.currentGameId;
+      if (!id) return;
+      const text = document.getElementById("revText").value.trim();
+      if (!text) return showToast("اكتب تعليقك أولاً");
+      const name = document.getElementById("revName").value.trim() || "لاعب";
+      const all = JSON.parse(localStorage.getItem("mg_reviews") || "{}");
+      all[id] = [{ name, text, stars: state.reviewStars, at: Date.now() }, ...(all[id] || [])];
+      localStorage.setItem("mg_reviews", JSON.stringify(all));
+      document.getElementById("revText").value = "";
+      renderReviews(id);
+      renderGames();
+      showToast("تمت إضافة مراجعتك!");
+    }
+
+    function openGuide() {
+      document.getElementById("guideModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function copyStoreLink() {
+      navigator.clipboard?.writeText(location.href).then(() => showToast("تم نسخ رابط المتجر!")).catch(() => showToast(location.href));
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      const ar = state.lang === "ar";
+      document.documentElement.dir = ar ? "rtl" : "ltr";
+      document.documentElement.lang = state.lang;
+      document.getElementById("langBtn").textContent = ar ? "EN" : "عربي";
+      document.getElementById("storeSubtitle").textContent = ar ? "اكتشاف تلقائي من مستودع GitHub" : "Auto-detected from GitHub Repo";
+      document.getElementById("lblGames").textContent = ar ? "إجمالي الألعاب" : "Total Games";
+      document.getElementById("lblApk").textContent = ar ? "حزم أندرويد APK" : "Android APKs";
+      document.getElementById("lblWeb").textContent = ar ? "ألعاب ويب HTML" : "Web HTML Games";
+      document.getElementById("lblIcons").textContent = ar ? "أيقونات مكتشفة" : "Matched Icons";
+      document.getElementById("searchInput").placeholder = ar ? "ابحث عن لعبة أو ملف أو امتداد..." : "Search games, files, extensions...";
+      renderGames();
+    }
+
+    // Close modals when clicking backdrop
+    document.querySelectorAll(".modal-backdrop").forEach(m => {
+      m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); });
+    });
+
+    // Boot
+    scanRepository(false);
+  </script>
+</body>
+</html>
