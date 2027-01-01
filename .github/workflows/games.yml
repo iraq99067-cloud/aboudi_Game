@@ -31,10 +31,11 @@ jobs:
           mkdir -p scripts icons
           python3 scripts/build_catalog.py
 
-      - name: Save catalog
+      -       - name: Save catalog
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add games.json icons/
           git diff --cached --quiet || git commit -m "Update game catalog"
+          git pull --rebase origin main
           git push
