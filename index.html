@@ -6,503 +6,223 @@
 <meta name="theme-color" content="#ffffff">
 <title>ABOUDI GAMES | متجر الألعاب</title>
 <style>
-:root {
-  --green:#01875f;
-  --green-light:#e6f4ee;
-  --text:#202124;
-  --muted:#5f6368;
-  --bg:#f8f9fa;
-  --white:#fff;
-  --border:#e8eaed;
-}
+:root{--green:#01875f;--green-light:#e6f4ee;--text:#202124;--muted:#5f6368;--bg:#f8f9fa;--white:#fff;--border:#e8eaed}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,"Noto Sans Arabic",sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
-header{
-  background:#fff;
-  position:sticky;
-  top:0;
-  z-index:20;
-  border-bottom:1px solid var(--border);
-}
-.top{
-  max-width:1200px;
-  margin:auto;
-  padding:14px 18px;
-  display:flex;
-  align-items:center;
-  gap:14px;
-}
-.logo{
-  display:flex;
-  align-items:center;
-  gap:9px;
-  font-size:20px;
-  font-weight:bold;
-  color:var(--green);
-  white-space:nowrap;
-}
-.logo-icon{
-  width:38px;height:38px;
-  border-radius:12px;
-  display:grid;place-items:center;
-  background:var(--green-light);
-  font-size:22px;
-}
-.search{
-  flex:1;
-  position:relative;
-}
-.search input{
-  width:100%;
-  border:0;
-  outline:0;
-  background:#f1f3f4;
-  border-radius:30px;
-  padding:14px 45px 14px 16px;
-  font-size:15px;
-}
-.search span{
-  position:absolute;
-  right:16px;top:12px;
-  font-size:19px;
-}
-nav{
-  max-width:1200px;
-  margin:auto;
-  padding:0 18px;
-  display:flex;
-  gap:28px;
-  overflow-x:auto;
-}
-nav button{
-  background:none;
-  border:0;
-  padding:14px 2px;
-  color:var(--muted);
-  font-size:14px;
-  white-space:nowrap;
-  cursor:pointer;
-  border-bottom:3px solid transparent;
-}
-nav button.active{
-  color:var(--green);
-  border-color:var(--green);
-  font-weight:bold;
-}
-main{
-  max-width:1200px;
-  margin:auto;
-  padding:22px 18px 90px;
-}
-.hero{
-  background:linear-gradient(120deg,#e4f4eb,#f1f8f4);
-  border-radius:20px;
-  padding:25px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  margin-bottom:28px;
-}
-.hero h1{font-size:25px;margin:0 0 10px}
-.hero p{color:var(--muted);margin:0;line-height:1.8}
-.hero-icon{font-size:65px}
-.section-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin:25px 0 16px;
-}
-.section-head h2{font-size:19px;margin:0}
-.section-head select{
-  border:1px solid var(--border);
-  background:white;
-  padding:9px 12px;
-  border-radius:10px;
-  color:var(--text);
-}
-.games{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:18px;
-}
-.game{
-  background:white;
-  border:1px solid var(--border);
-  border-radius:16px;
-  padding:14px;
-  cursor:pointer;
-  transition:.2s;
-  min-width:0;
-}
-.game:hover{
-  transform:translateY(-3px);
-  box-shadow:0 5px 18px #0000000d;
-}
-.game-top{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-.game img{
-  width:68px;height:68px;
-  border-radius:16px;
-  object-fit:cover;
-  background:#f1f3f4;
-  flex-shrink:0;
-}
-.game h3{
-  font-size:14px;
-  margin:0 0 7px;
-  line-height:1.5;
-  overflow-wrap:anywhere;
-}
-.game small{
-  color:var(--muted);
-  font-size:12px;
-}
-.game-info{
-  display:flex;
-  justify-content:space-between;
-  margin-top:15px;
-  color:var(--muted);
-  font-size:12px;
-}
-.game button{
-  margin-top:13px;
-  width:100%;
-  border:0;
-  background:var(--green-light);
-  color:var(--green);
-  border-radius:25px;
-  padding:10px;
-  font-weight:bold;
-  cursor:pointer;
-}
-.empty{
-  text-align:center;
-  padding:50px 15px;
-  color:var(--muted);
-  grid-column:1/-1;
-}
-.empty b{display:block;font-size:40px;margin-bottom:12px}
-footer{
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-  padding:25px;
-  border-top:1px solid var(--border);
-  background:white;
-}
-.modal{
-  display:none;
-  position:fixed;
-  inset:0;
-  background:#0009;
-  z-index:50;
-  padding:18px;
-  overflow:auto;
-}
+body{margin:0;font-family:Arial,"Noto Sans Arabic",sans-serif;background:var(--bg);color:var(--text)}
+header{background:#fff;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
+.top{max-width:1200px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:bold;color:var(--green);white-space:nowrap}
+.logo-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--green-light);font-size:22px}
+.search{flex:1;position:relative}
+.search input{width:100%;border:0;outline:0;background:#f1f3f4;border-radius:30px;padding:14px 45px 14px 16px;font-size:15px}
+.search span{position:absolute;right:16px;top:12px;font-size:19px}
+nav{max-width:1200px;margin:auto;padding:0 18px;display:flex;gap:28px;overflow-x:auto}
+nav button{background:none;border:0;padding:14px 2px;color:var(--muted);font-size:14px;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent}
+nav button.active{color:var(--green);border-color:var(--green);font-weight:bold}
+main{max-width:1200px;margin:auto;padding:22px 18px 90px}
+.hero{background:linear-gradient(120deg,#e4f4eb,#f1f8f4);border-radius:20px;padding:25px;display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}
+.hero h1{font-size:25px;margin:0 0 10px}.hero p{color:var(--muted);margin:0;line-height:1.8}.hero-icon{font-size:65px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:25px 0 16px}
+.section-head h2{font-size:19px;margin:0}.section-head select{border:1px solid var(--border);background:white;padding:9px 12px;border-radius:10px;color:var(--text)}
+.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.game{background:white;border:1px solid var(--border);border-radius:16px;padding:14px;cursor:pointer;transition:.2s;min-width:0}
+.game:hover{transform:translateY(-3px);box-shadow:0 5px 18px #0000000d}
+.game-top{display:flex;align-items:center;gap:12px}
+.game img{width:68px;height:68px;border-radius:16px;object-fit:cover;background:#f1f3f4;flex-shrink:0}
+.game h3{font-size:14px;margin:0 0 7px;line-height:1.5;overflow-wrap:anywhere}
+.game small{color:var(--muted);font-size:12px}
+.game-info{display:flex;justify-content:space-between;margin-top:15px;color:var(--muted);font-size:12px}
+.game button{margin-top:13px;width:100%;border:0;background:var(--green-light);color:var(--green);border-radius:25px;padding:10px;font-weight:bold;cursor:pointer}
+.rating-box{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;color:var(--muted)}
+.rating-line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stars{display:flex;direction:ltr;gap:2px}
+.star{border:0;background:transparent;padding:0;margin:0;width:auto;color:#f5a623;font-size:22px;line-height:1;cursor:pointer}
+.star:disabled{cursor:default;opacity:.65}
+.rating-count{margin-top:5px}
+.empty{text-align:center;padding:50px 15px;color:var(--muted);grid-column:1/-1}.empty b{display:block;font-size:40px;margin-bottom:12px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:25px;border-top:1px solid var(--border);background:white}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:50;padding:18px;overflow:auto}
 .modal.show{display:flex;align-items:center;justify-content:center}
-.modal-box{
-  background:white;
-  border-radius:22px;
-  width:100%;
-  max-width:470px;
-  padding:24px;
-  position:relative;
-}
-.close{
-  position:absolute;
-  left:15px;top:15px;
-  border:0;background:#f1f3f4;
-  border-radius:50%;width:35px;height:35px;
-  font-size:20px;cursor:pointer;
-}
+.modal-box{background:white;border-radius:22px;width:100%;max-width:470px;padding:24px;position:relative}
+.close{position:absolute;left:15px;top:15px;border:0;background:#f1f3f4;border-radius:50%;width:35px;height:35px;font-size:20px;cursor:pointer}
 .detail-head{display:flex;gap:16px;align-items:center;margin:15px 0 25px}
-.detail-head img{
-  width:90px;height:90px;
-  border-radius:20px;object-fit:cover;
-}
+.detail-head img{width:90px;height:90px;border-radius:20px;object-fit:cover}
 .detail-head h2{font-size:19px;overflow-wrap:anywhere}
-.detail-meta{
-  display:flex;justify-content:space-around;
-  background:#f8f9fa;border-radius:14px;
-  padding:15px 5px;margin:20px 0;
-  text-align:center;font-size:13px;
-}
+.detail-meta{display:flex;justify-content:space-around;background:#f8f9fa;border-radius:14px;padding:15px 5px;margin:20px 0;text-align:center;font-size:13px}
 .detail-meta span{display:block;color:var(--muted);margin-top:6px}
-.download{
-  display:block;
-  text-align:center;
-  background:var(--green);
-  color:white;
-  text-decoration:none;
-  padding:14px;
-  border-radius:30px;
-  font-weight:bold;
-}
+.download{display:block;text-align:center;background:var(--green);color:white;text-decoration:none;padding:14px;border-radius:30px;font-weight:bold}
 .description{color:var(--muted);line-height:1.9;font-size:14px}
-@media(max-width:850px){
-  .games{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:600px){
-  .top{padding:11px 12px;gap:9px}
-  .logo{font-size:16px}
-  .logo-icon{width:34px;height:34px}
-  .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  main{padding:16px 12px 80px}
-  .game{padding:10px}
-  .game img{width:58px;height:58px}
-  .game h3{font-size:13px}
-  .hero{padding:19px}
-  .hero h1{font-size:20px}
-  .hero-icon{font-size:48px}
-}
-@media(max-width:360px){
-  .games{grid-template-columns:1fr}
-}
+.modal-rating{margin:16px 0;text-align:center;background:#f8f9fa;border-radius:14px;padding:14px}
+.modal-rating p{margin:5px 0;color:var(--muted);font-size:13px}
+.modal-stars{display:flex;direction:ltr;justify-content:center;gap:8px}
+.modal-stars .star{font-size:30px}
+#ratingMessage{min-height:20px;font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:850px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.top{padding:11px 12px;gap:9px}.logo{font-size:16px}.logo-icon{width:34px;height:34px}.games{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}main{padding:16px 12px 80px}.game{padding:10px}.game img{width:58px;height:58px}.game h3{font-size:13px}.hero{padding:19px}.hero h1{font-size:20px}.hero-icon{font-size:48px}}
+@media(max-width:360px){.games{grid-template-columns:1fr}}
 </style>
-
 <!-- GoatCounter: إحصائيات زوار ABOUDI GAMES -->
-<script data-goatcounter="https://aboudi.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+<script data-goatcounter="https://aboudi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-
 <header>
   <div class="top">
-    <div class="logo">
-      <div class="logo-icon">🎮</div>
-      ABOUDI GAMES
-    </div>
-    <div class="search">
-      <span>⌕</span>
-      <input id="search" type="search" placeholder="ابحث عن الألعاب..." autocomplete="off">
-    </div>
+    <div class="logo"><div class="logo-icon">🎮</div>ABOUDI GAMES</div>
+    <div class="search"><span>⌕</span><input id="search" type="search" placeholder="ابحث عن الألعاب..." autocomplete="off"></div>
   </div>
   <nav>
     <button class="active" data-filter="all">الرئيسية</button>
     <button data-filter="new">الألعاب</button>
   </nav>
 </header>
-
 <main>
   <section class="hero">
-    <div>
-      <h1>اكتشف عالم الألعاب</h1>
-      <p>ألعابك المفضلة في مكان واحد<br>حمّل واستمتع بتجربة مميزة.</p>
-    </div>
+    <div><h1>اكتشف عالم الألعاب</h1><p>ألعابك المفضلة في مكان واحد<br>حمّل واستمتع بتجربة مميزة.</p></div>
     <div class="hero-icon">🕹️</div>
   </section>
-
   <div class="section-head">
     <h2 id="sectionTitle">الألعاب المتوفرة</h2>
-    <select id="sort">
-      <option value="default">الترتيب الافتراضي</option>
-      <option value="name">الاسم</option>
-      <option value="new">الأحدث</option>
-    </select>
+    <select id="sort"><option value="default">الترتيب الافتراضي</option><option value="name">الاسم</option><option value="new">الأحدث</option></select>
   </div>
-
-  <div class="games" id="games">
-    <div class="empty"><b>⏳</b>جارٍ تحميل الألعاب...</div>
-  </div>
+  <div class="games" id="games"><div class="empty"><b>⏳</b>جارٍ تحميل الألعاب...</div></div>
 </main>
-
-<footer>
-  ABOUDI GAMES © 2027
-  <br>متجر ألعاب مستقل
-</footer>
-
+<footer>ABOUDI GAMES © 2027<br>متجر ألعاب مستقل</footer>
 <div class="modal" id="modal">
   <div class="modal-box">
     <button class="close" id="close">×</button>
-    <div class="detail-head">
-      <img id="detailIcon" src="" alt="أيقونة اللعبة">
-      <div>
-        <h2 id="detailName"></h2>
-        <small id="detailPackage"></small>
-      </div>
-    </div>
+    <div class="detail-head"><img id="detailIcon" src="" alt="أيقونة اللعبة"><div><h2 id="detailName"></h2><small id="detailPackage"></small></div></div>
     <div class="detail-meta">
       <div>الإصدار<span id="detailVersion">غير معروف</span></div>
-      <div>النوع<span>لعبة Android</span></div>
-      <div>المتجر<span>ABOUDI</span></div>
+      <div>التنزيلات<span id="detailDownloads">0</span></div>
+      <div>المتوسط<span id="detailAverage">—</span></div>
     </div>
     <p class="description">استمتع بهذه اللعبة على جهازك. اضغط على زر التنزيل للحصول على ملف اللعبة.</p>
+    <div class="modal-rating"><strong>قيّم هذه اللعبة</strong><div class="modal-stars" id="modalStars"></div><p id="ratingMessage">اختر من نجمة إلى خمس نجوم.</p></div>
     <a class="download" id="download" href="#" download>تنزيل اللعبة</a>
   </div>
 </div>
-
 <script>
-const gamesBox = document.getElementById("games");
-const searchInput = document.getElementById("search");
-const sortSelect = document.getElementById("sort");
-const modal = document.getElementById("modal");
+const SUPABASE_URL = "https://rbcjwtiyhlapdcoltlxj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_eJqDBPvWX-2kawqlLfAEIA_QcG0deGv";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-let allGames = [];
+const gamesBox=document.getElementById("games");
+const searchInput=document.getElementById("search");
+const sortSelect=document.getElementById("sort");
+const modal=document.getElementById("modal");
+let allGames=[];
+let gameStats={};
+let activeGame=null;
+let visitorId=localStorage.getItem("aboudi_visitor_id");
+if(!visitorId){visitorId=crypto.randomUUID();localStorage.setItem("aboudi_visitor_id",visitorId);}
 
+function gameId(game){return String(game.package || game.apk || game.name || "").trim();}
 function iconCandidates(game){
-  const paths = [];
-  if(game.icon) paths.push(game.icon);
-
-  if(game.apk){
-    const filename = game.apk.split("/").pop();
-    const base = filename.replace(/\.apk$/i,"");
-    paths.push(
-      "icons/" + base + ".png",
-      "icons/" + base + ".webp",
-      "icons/" + base + ".jpg"
-    );
-  }
+  const paths=[];
+  if(game.icon)paths.push(game.icon);
+  if(game.apk){const filename=game.apk.split("/").pop();const base=filename.replace(/\.apk$/i,"");paths.push("icons/"+base+".png","icons/"+base+".webp","icons/"+base+".jpg");}
   return [...new Set(paths)];
 }
-
-function setGameIcon(img, game){
-  const candidates = iconCandidates(game);
-  let index = 0;
-
-  function next(){
-    if(index >= candidates.length){
-      img.style.display = "none";
-      return;
-    }
-    img.src = candidates[index++];
+function setGameIcon(img,game){
+  const candidates=iconCandidates(game);let index=0;
+  function next(){if(index>=candidates.length){img.style.display="none";return;}img.src=candidates[index++];}
+  img.onerror=next;next();
+}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));}
+function statsFor(game){return gameStats[gameId(game)]||{downloads:0,rating_count:0,average_rating:null};}
+function starsMarkup(game){
+  const s=statsFor(game);const avg=s.average_rating==null?"—":Number(s.average_rating).toFixed(1);
+  return `<div class="rating-box"><div class="rating-line"><span>التقييم</span><span>⭐ ${avg}</span></div><div class="rating-count">${Number(s.rating_count||0)} تقييم · ${Number(s.downloads||0)} تنزيل</div><div class="stars" aria-label="قيّم اللعبة">${[1,2,3,4,5].map(n=>`<button class="star" type="button" data-rating="${n}" aria-label="تقييم ${n} من 5">★</button>`).join("")}</div></div>`;
+}
+async function refreshStats(){
+  const {data,error}=await supabaseClient.from("game_rating_summary").select("game_id,average_rating,rating_count,downloads");
+  if(error){console.error("Supabase stats:",error.message);return;}
+  gameStats={};(data||[]).forEach(row=>gameStats[row.game_id]=row);
+  renderGames();
+  if(activeGame)updateModalStats(activeGame);
+}
+function updateModalStats(game){
+  const s=statsFor(game);
+  document.getElementById("detailDownloads").textContent=Number(s.downloads||0).toLocaleString("en");
+  document.getElementById("detailAverage").textContent=s.average_rating==null?"—":Number(s.average_rating).toFixed(1)+" ⭐";
+}
+async function submitRating(game,rating){
+  const message=document.getElementById("ratingMessage");
+  message.textContent="جارٍ حفظ تقييمك...";
+  const {error}=await supabaseClient.from("game_ratings").insert({game_id:gameId(game),visitor_id:visitorId,rating});
+  if(error){
+    message.textContent=error.code==="23505"?"لقد قيّمت هذه اللعبة من هذا المتصفح سابقاً.":"تعذر حفظ التقييم. حاول مرة أخرى.";
+    console.error(error);return;
   }
-
-  img.onerror = next;
-  next();
+  message.textContent="شكراً لك! تم حفظ تقييمك.";
+  await refreshStats();
 }
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  }[char]));
-}
-
 function openDetails(game){
-  document.getElementById("detailName").textContent = game.name || "لعبة";
-  document.getElementById("detailPackage").textContent = game.package || "";
-  document.getElementById("detailVersion").textContent = game.version || "غير معروف";
-
-  const icon = document.getElementById("detailIcon");
-  icon.style.display = "block";
-  setGameIcon(icon, game);
-
-  const download = document.getElementById("download");
-  download.href = game.apk || "#";
-  download.download = (game.apk || "game.apk").split("/").pop();
-
+  activeGame=game;
+  document.getElementById("detailName").textContent=game.name||"لعبة";
+  document.getElementById("detailPackage").textContent=game.package||"";
+  document.getElementById("detailVersion").textContent=game.version||"غير معروف";
+  const icon=document.getElementById("detailIcon");icon.style.display="block";setGameIcon(icon,game);
+  updateModalStats(game);
+  document.getElementById("ratingMessage").textContent="اختر من نجمة إلى خمس نجوم.";
+  document.getElementById("modalStars").innerHTML=[1,2,3,4,5].map(n=>`<button class="star" type="button" data-rating="${n}" aria-label="تقييم ${n} من 5">★</button>`).join("");
+  document.getElementById("modalStars").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>submitRating(game,Number(btn.dataset.rating))));
+  const download=document.getElementById("download");
+  download.href=game.apk||"#";download.download=(game.apk||"game.apk").split("/").pop();
+  download.onclick=async event=>{
+    if(!game.apk||game.apk==="#"){event.preventDefault();return;}
+    event.preventDefault();
+    download.textContent="جارٍ تجهيز التنزيل...";
+    const {error}=await supabaseClient.from("game_downloads").insert({game_id:gameId(game)});
+    if(error)console.error("Download count:",error.message);
+    await refreshStats();
+    window.location.href=game.apk;
+    download.textContent="تنزيل اللعبة";
+  };
   modal.classList.add("show");
 }
-
 function renderGames(){
-  const query = searchInput.value.trim().toLowerCase();
-  let list = [...allGames];
-
-  if(query){
-    list = list.filter(game =>
-      String(game.name || "").toLowerCase().includes(query) ||
-      String(game.package || "").toLowerCase().includes(query)
-    );
-  }
-
-  if(sortSelect.value === "name"){
-    list.sort((a,b) => (a.name || "").localeCompare(b.name || ""));
-  }
-
-  if(sortSelect.value === "new"){
-    list.reverse();
-  }
-
-  gamesBox.innerHTML = "";
-
-  if(!list.length){
-    gamesBox.innerHTML = `
-      <div class="empty">
-        <b>🎮</b>
-        لا توجد ألعاب مطابقة للبحث
-      </div>`;
-    return;
-  }
-
-  list.forEach(game => {
-    const card = document.createElement("article");
-    card.className = "game";
-
-    card.innerHTML = `
-      <div class="game-top">
-        <img alt="أيقونة اللعبة">
-        <div>
-          <h3>${escapeHTML(game.name || "لعبة بدون اسم")}</h3>
-          <small>${escapeHTML(game.version || "إصدار غير معروف")}</small>
-        </div>
-      </div>
-      <div class="game-info">
-        <span>Android</span>
-        <span>APK</span>
-      </div>
-      <button type="button">عرض التفاصيل</button>
-    `;
-
-    setGameIcon(card.querySelector("img"), game);
-    card.addEventListener("click", () => openDetails(game));
+  const query=searchInput.value.trim().toLowerCase();let list=[...allGames];
+  if(query)list=list.filter(game=>String(game.name||"").toLowerCase().includes(query)||String(game.package||"").toLowerCase().includes(query));
+  if(sortSelect.value==="name")list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+  if(sortSelect.value==="new")list.reverse();
+  gamesBox.innerHTML="";
+  if(!list.length){gamesBox.innerHTML='<div class="empty"><b>🎮</b>لا توجد ألعاب مطابقة للبحث</div>';return;}
+  list.forEach(game=>{
+    const card=document.createElement("article");card.className="game";
+    card.innerHTML=`<div class="game-top"><img alt="أيقونة اللعبة"><div><h3>${escapeHTML(game.name||"لعبة بدون اسم")}</h3><small>${escapeHTML(game.version||"إصدار غير معروف")}</small></div></div><div class="game-info"><span>Android</span><span>APK</span></div>${starsMarkup(game)}<button type="button">عرض التفاصيل</button>`;
+    setGameIcon(card.querySelector("img"),game);
+    card.querySelectorAll(".stars button").forEach(btn=>btn.addEventListener("click",event=>{event.stopPropagation();openDetails(game);submitRating(game,Number(btn.dataset.rating));}));
+    card.querySelector(".game-info").addEventListener("click",()=>openDetails(game));
+    card.querySelector(".game-top").addEventListener("click",()=>openDetails(game));
+    card.querySelector(".game>button").addEventListener("click",()=>openDetails(game));
     gamesBox.appendChild(card);
   });
-
-  document.getElementById("sectionTitle").textContent =
-    "الألعاب المتوفرة (" + list.length + ")";
+  document.getElementById("sectionTitle").textContent="الألعاب المتوفرة ("+list.length+")";
 }
-
 async function loadGames(){
   try{
-    const response = await fetch("./games.json?t=" + Date.now());
-    if(!response.ok) throw new Error("تعذر تحميل الألعاب");
-
-    const data = await response.json();
-    if(!Array.isArray(data)) throw new Error("صيغة كتالوج الألعاب غير صحيحة");
-
-    allGames = data.filter(game => game && game.apk);
+    const response=await fetch("./games.json?t="+Date.now());
+    if(!response.ok)throw new Error("تعذر تحميل الألعاب");
+    const data=await response.json();
+    if(!Array.isArray(data))throw new Error("صيغة كتالوج الألعاب غير صحيحة");
+    allGames=data.filter(game=>game&&game.apk);
     renderGames();
+    await refreshStats();
   }catch(error){
-    gamesBox.innerHTML = `
-      <div class="empty">
-        <b>⚠️</b>
-        تعذر تحميل الألعاب حالياً.
-        <br>تأكد من وجود ملف games.json في الموقع.
-      </div>`;
+    gamesBox.innerHTML='<div class="empty"><b>⚠️</b>تعذر تحميل الألعاب حالياً.<br>تأكد من وجود ملف games.json في الموقع.</div>';
     console.error(error);
   }
 }
-
-searchInput.addEventListener("input", renderGames);
-sortSelect.addEventListener("change", renderGames);
-
-document.getElementById("close").addEventListener("click", () => {
-  modal.classList.remove("show");
-});
-
-modal.addEventListener("click", event => {
-  if(event.target === modal) modal.classList.remove("show");
-});
-
-document.querySelectorAll("nav button").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-    searchInput.value = "";
-    renderGames();
-  });
-});
-
+searchInput.addEventListener("input",renderGames);
+sortSelect.addEventListener("change",renderGames);
+document.getElementById("close").addEventListener("click",()=>modal.classList.remove("show"));
+modal.addEventListener("click",event=>{if(event.target===modal)modal.classList.remove("show");});
+document.querySelectorAll("nav button").forEach(button=>button.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");searchInput.value="";renderGames();
+}));
 loadGames();
 </script>
 </body>
